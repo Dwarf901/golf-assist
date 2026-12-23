@@ -27,3 +27,11 @@ USING IT
  - Press Start, set up over the ball and hold still until the head box appears and you hear a beep,
    then swing. Each swing is analysed automatically and read out.
  - Enter your real club speed once (from a range launch monitor) to calibrate the speed estimates.
+
+VERSION
+ - The version is on the start screen and in Settings > App version, which also has "Check for updates".
+ - For each release, change the number in three places: APP_VERSION in index.html, VERSION in sw.js, and version.json.
+
+NEW IN 3.0.0
+ - Focus on one check, set-up check before you swing, five new body checks, ball-only recording,
+   raise a hand to hear feedback again, trends, pro comparison, and the last 30 replays saved on the phone.
