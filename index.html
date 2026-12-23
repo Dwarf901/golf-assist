@@ -65,8 +65,10 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mu
 .round{width:48px;height:48px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(18,27,22,.85);color:var(--ink);border:1px solid rgba(255,255,255,.12)}
 .round svg{width:22px;height:22px}
 .focusPill select{width:auto;max-width:150px;padding:0;border:0;background:none;color:var(--green);font-weight:650;font-size:13px;text-overflow:ellipsis}
+.focusPill{padding-top:10px;padding-bottom:10px}
+.clubPill select{font-size:16px}
 .focusPill option{background:#18241d;color:#eef3ef}
-.setupBox{position:absolute;left:12px;top:calc(var(--safeT) + 104px);display:none;background:rgba(10,16,12,.78);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:650;line-height:1.6;max-width:62vw;pointer-events:none}
+.setupBox{position:absolute;left:12px;top:calc(var(--safeT) + 116px);display:none;background:rgba(10,16,12,.78);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:650;line-height:1.6;max-width:62vw;pointer-events:none}
 .setupBox .ok{color:var(--green)} .setupBox .no{color:var(--amber)}
 .updBar{display:none;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--greenD);border-radius:12px;padding:8px 8px 8px 14px;font-size:14px}
 .replays.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -142,7 +144,7 @@ details summary{cursor:pointer;font-weight:650}
   <div class="hud">
     <div class="pill" id="status"><span class="dot" id="sdot"></span><span id="stext">Camera off</span></div>
     <div class="hudR">
-      <div class="pill" id="clubPill">Driver</div>
+      <label class="pill focusPill clubPill"><span id="viewTag">Face-on</span><select id="liveClub" aria-label="Club"></select></label>
       <label class="pill focusPill" id="focusPill" style="display:none">Focus<select id="liveFocus" aria-label="Focus"></select></label>
       <div class="pill small" id="fps" style="display:none">– fps</div>
     </div>
@@ -156,7 +158,6 @@ details summary{cursor:pointer;font-weight:650}
   <div class="controls" id="liveControls" style="display:none">
     <button class="round" id="btnFlip" title="Switch camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><path d="M9 13a3 3 0 0 0 5.2 2M15 13a3 3 0 0 0-5.2-2"/></svg></button>
     <button class="bigbtn" id="btnStop" style="background:#f0f3f1;color:#0b120e">Stop</button>
-    <button class="round" id="btnClub" title="Change club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3l-7 15"/><path d="M7 18l-2 3h7"/></svg></button>
   </div>
   <div class="splash" id="splash">
     <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#163a26"/><path d="M26 14v34" stroke="#eef3ef" stroke-width="3" stroke-linecap="round"/><path d="M27 15l16 6-16 6z" fill="#3ccf7e"/><ellipse cx="32" cy="49" rx="12" ry="3" fill="#3ccf7e" opacity=".5"/></svg>
@@ -282,7 +283,7 @@ const MODELS = {
   full: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
 };
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const DEG = 180/Math.PI;
 const store = {
@@ -342,7 +343,7 @@ function refreshSettingUI(){
   for(const id of ['#sFocus','#liveFocus']){ $(id).innerHTML=opts; $(id).value=S.focus[S.view]||'auto'; }
   $('#sensRow').style.display=S.capture==='strike'?'flex':'none';
   $('#upAs').textContent=`Will be read as ${S.view==='face'?'face-on':'down-the-line'}, ${CLUBS[S.club].name}. Change that in Settings.`;
-  $('#clubPill').textContent = CLUBS[S.club].name + ' · ' + (S.view==='face'?'Face-on':'DTL');
+  $('#viewTag').textContent = S.view==='face'?'Face-on':'Down-the-line'; $('#liveClub').innerHTML = $('#sClub').innerHTML; $('#liveClub').value = S.club;
   $('#calVal').textContent = S.cal.toFixed(2);
   $('#splashChips').innerHTML = [CLUBS[S.club].name, S.view==='face'?'Face-on':'Down-the-line', S.hand==='R'?'Right-handed':'Left-handed', S.height+' cm', 'Focus: '+focusName(S.view)]
     .map(t=>`<span class="chip">${t}</span>`).join('') + `<span class="chip on" id="chipEdit">Change</span>`;
@@ -619,7 +620,7 @@ const liveCtx = () => ({ view:S.view, club:S.club, hand:S.hand, mirror:false, ca
 $('#btnStart').onclick = startLive;
 $('#btnStop').onclick = stopLive;
 $('#btnFlip').onclick = async () => { facing = facing==='environment'?'user':'environment'; try{ await openCamera(); resetLive(); }catch(e){ toast('That camera isn’t available'); } };
-$('#btnClub').onclick = () => { const keys=Object.keys(CLUBS); S.club = keys[(keys.indexOf(S.club)+1)%keys.length]; $('#sClub').value=S.club; saveSettings(); toast(CLUBS[S.club].name); };
+$('#liveClub').onchange = e => { $('#sClub').value=e.target.value; saveSettings(); };
 $('#btnOpenLast').onclick = () => { if(shots.length) openShot(shots[shots.length-1]); };
 
 async function openCamera(){

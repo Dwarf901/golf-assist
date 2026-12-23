@@ -23,7 +23,7 @@ INSTALL ON YOUR PHONE
 USING IT
  - Phone on a tripod, 3-4 m away, whole body and club in frame.
  - Face-on (chest height, opposite belt buckle) or down-the-line (hand height, on toe line).
- - Pick the club and camera angle in Settings or tap the club button on the live screen.
+ - Pick the club and camera angle in Settings or use the club dropdown on the live screen.
  - Press Start, set up over the ball and hold still until the head box appears and you hear a beep,
    then swing. Each swing is analysed automatically and read out.
  - Enter your real club speed once (from a range launch monitor) to calibrate the speed estimates.
