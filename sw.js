@@ -1,5 +1,5 @@
 // Golf Assist service worker. SHELL holds the app (replaced on every release); LIB holds the tracking library and model.
-const VERSION = '3.1.0';
+const VERSION = '4.0.0';
 const SHELL = 'golf-assist-app-' + VERSION, LIB = 'golf-assist-lib-1';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 const isLib = u => u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'storage.googleapis.com';

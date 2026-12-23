@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b120e">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Golf Assist">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -14,127 +15,152 @@
 <title>Golf Assist</title>
 <style>
 :root{
-  --bg:#0b120e; --panel:#121b16; --panel2:#18241d; --line:#24332a; --ink:#eef3ef; --muted:#93a39a;
-  --green:#3ccf7e; --greenD:#1f7a4b; --amber:#f2b441; --red:#ef6a55; --blue:#58a6ff; --orange:#ff9a4a;
-  --safeT:env(safe-area-inset-top,0px); --safeB:env(safe-area-inset-bottom,0px);
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --bg:#f2f2f7; --cell:#fff; --fill:rgba(120,120,128,.12); --sep:rgba(60,60,67,.18); --ink:#000; --ink2:rgba(60,60,67,.72);
+  --tint:#007aff; --green:#248a3d; --orange:#b25000; --red:#d70015; --ringG:#34c759; --ringO:#ff9500; --ringR:#ff3b30;
+  --glass:rgba(255,255,255,.72); --edge:rgba(0,0,0,.06); --sel:rgba(120,120,128,.16);
+  --safeT:env(safe-area-inset-top,0px); --safeB:env(safe-area-inset-bottom,0px); --tab:calc(max(var(--safeB),12px) + 66px);
+  --num:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 6 5 2.5 8.5 6M1.5 10 5 13.5 8.5 10'/%3E%3C/svg%3E");
 }
+@media (prefers-color-scheme:dark){ :root{ --bg:#000; --cell:#1c1c1e; --fill:rgba(120,120,128,.26); --sep:rgba(84,84,88,.6); --ink:#fff; --ink2:rgba(235,235,245,.64);
+  --tint:#0a84ff; --green:#30d158; --orange:#ff9f0a; --red:#ff6961; --ringG:#30d158; --ringO:#ff9f0a; --ringR:#ff453a; --glass:rgba(36,36,38,.72); --edge:rgba(255,255,255,.1); --sel:rgba(120,120,128,.34); } }
+/* the camera is always shown on black, like the system camera */
+.app.cam{ --bg:#000; --cell:#1c1c1e; --fill:rgba(120,120,128,.32); --sep:rgba(84,84,88,.6); --ink:#fff; --ink2:rgba(235,235,245,.7);
+  --tint:#0a84ff; --green:#30d158; --orange:#ff9f0a; --red:#ff6961; --glass:rgba(30,30,32,.6); --edge:rgba(255,255,255,.12); --sel:rgba(120,120,128,.4); color-scheme:dark; color:#fff }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;overscroll-behavior:none}
-button{font:inherit;font-weight:650;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--green);color:#06200f}
-button.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
-button.sm{padding:7px 11px;font-size:13px;border-radius:9px}
-button:disabled{opacity:.4}
-select,input{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);width:100%}
-input[type=checkbox]{width:auto}
-input[type=range]{padding:0;accent-color:var(--green);background:none;border:0}
-.app{position:fixed;inset:0;display:flex;flex-direction:column}
-.views{flex:1;position:relative;overflow:hidden}
-.view{position:absolute;inset:0;overflow-y:auto;display:none;padding:calc(var(--safeT) + 14px) 16px 24px;-webkit-overflow-scrolling:touch}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:-.012em;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+.app{position:fixed;inset:0;background:var(--bg)}
+.view{position:absolute;inset:0;overflow-y:auto;display:none;padding:calc(var(--safeT) + 20px) 16px calc(var(--tab) + 28px);-webkit-overflow-scrolling:touch}
 .view.on{display:block}
-#vLive{padding:0;overflow:hidden;background:#000}
-nav.tabs{display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:var(--safeB)}
-nav.tabs button{flex:1;background:none;color:var(--muted);border-radius:0;padding:10px 4px 9px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav.tabs button.on{color:var(--green)}
-nav.tabs svg{width:22px;height:22px}
-h1{font-size:24px;margin:4px 0 12px;letter-spacing:-.02em}
-h2{font-size:17px;margin:20px 0 10px}
-h3{font-size:15px;margin:0 0 8px}
-.muted{color:var(--muted)} .small{font-size:13px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+.view>*,.sheetBody>*{max-width:640px;margin-left:auto;margin-right:auto}
+#vLive{padding:0;overflow:hidden}
+#vLive>*{max-width:none}
+h1{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.022em;margin:16px auto 18px;padding:0 4px}
+h2{font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.018em;margin:30px auto 10px;padding:0 4px}
+.head{font-size:15px;font-weight:600;color:var(--ink2);margin:26px auto 8px;padding:0 16px}
+.foot,.note{font-size:13px;line-height:1.38;color:var(--ink2);letter-spacing:-.003em}
+.foot{margin:8px auto 0;padding:0 16px}
+.muted{color:var(--ink2)}
+button,select,input{font:inherit;letter-spacing:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:active{opacity:.55}
+button:disabled{opacity:.35}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+.link{color:var(--tint);min-height:44px;padding:0 4px}
+.link.del{color:var(--red)}
+.primary{display:block;width:100%;min-height:50px;border-radius:25px;background:var(--tint);color:#fff;font-weight:600}
+/* grouped lists */
+.group{background:var(--cell);border-radius:22px;overflow:hidden}
+.cell{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:7px 16px;width:100%;text-align:left}
+.cell+.cell::before,.cell+div>.cell:first-child::before,div+.cell::before{content:"";position:absolute;top:0;left:16px;right:16px;height:.5px;background:var(--sep)}
+.cell>span:first-child{flex:none;max-width:62%}
+.cell select{flex:0 1 auto;min-width:0;max-width:100%;text-overflow:ellipsis;white-space:nowrap;-webkit-appearance:none;appearance:none;border:0;background:var(--chev) right center/10px 16px no-repeat;padding:9px 18px 9px 0;color:var(--ink2);text-align:right;text-align-last:right;border-radius:6px}
+.cell select option,.pill select option{color:#000;background:#fff}
+@media (prefers-color-scheme:dark){.cell select option{color:#fff;background:#2c2c2e}}
+.cell input:not([type=checkbox]){flex:1;min-width:0;border:0;background:none;text-align:right;color:var(--ink2);padding:9px 0;border-radius:6px}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cell input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.cell input::placeholder{color:var(--ink2);opacity:.6}
+.cell .chevR{flex:none;width:8px;height:14px;stroke:var(--ink2);opacity:.55}
+input.sw{-webkit-appearance:none;appearance:none;flex:none;width:51px;height:31px;margin:0;border-radius:16px;background:var(--sel);position:relative;transition:background .2s;cursor:pointer}
+input.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}
+input.sw:checked{background:var(--ringG)} input.sw:checked::after{transform:translateX(20px)}
+.pad{padding:16px}
+/* tab bar */
+nav.tabs{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:max(var(--safeB),12px);width:min(92vw,380px);height:62px;padding:4px;display:flex;border-radius:31px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 0 0 .5px var(--edge),0 8px 28px rgba(0,0,0,.14)}
+nav.tabs button{flex:1;border-radius:27px;font-size:11px;font-weight:600;letter-spacing:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs button.on{color:var(--tint);background:var(--sel)}
+nav.tabs svg{width:25px;height:25px}
 /* live */
-.stage{position:absolute;inset:0}
+.stage{position:absolute;inset:0;background:#000}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .stage.mirror video,.stage.mirror canvas{transform:scaleX(-1)}
-.hud{position:absolute;left:0;right:0;top:0;padding:calc(var(--safeT) + 10px) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-.pill{pointer-events:auto;background:rgba(10,16,12,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:650;display:inline-flex;align-items:center;gap:7px}
-.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--muted)}
-.dot.g{background:var(--green);box-shadow:0 0 8px var(--green)} .dot.a{background:var(--amber)} .dot.r{background:var(--red)}
-.hudR{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.lastShot{position:absolute;left:10px;right:10px;bottom:84px;background:rgba(10,16,12,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px 14px;display:none}
-.lastShot .lm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-.lm .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
-.lm .v{font-family:var(--mono);font-size:22px;font-weight:700;line-height:1.1}
-.lm .u{font-size:11px;color:var(--muted)}
-.lastShot .tip{margin-top:8px;font-size:13.5px;display:flex;gap:8px;align-items:flex-start}
-.controls{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:10px;align-items:center;padding:0 12px}
-.bigbtn{padding:14px 22px;font-size:16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.round{width:48px;height:48px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(18,27,22,.85);color:var(--ink);border:1px solid rgba(255,255,255,.12)}
-.round svg{width:22px;height:22px}
-.focusPill select{width:auto;max-width:150px;padding:0;border:0;background:none;color:var(--green);font-weight:650;font-size:13px;text-overflow:ellipsis}
-.focusPill{padding-top:10px;padding-bottom:10px}
-.clubPill select{font-size:16px}
-.focusPill option{background:#18241d;color:#eef3ef}
-.setupBox{position:absolute;left:12px;top:calc(var(--safeT) + 116px);display:none;background:rgba(10,16,12,.78);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:650;line-height:1.6;max-width:62vw;pointer-events:none}
-.setupBox .ok{color:var(--green)} .setupBox .no{color:var(--amber)}
-.updBar{display:none;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--greenD);border-radius:12px;padding:8px 8px 8px 14px;font-size:14px}
-.replays.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.splash{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px;gap:14px;background:radial-gradient(ellipse at 50% 30%,#163222,#0b120e 70%)}
-.splash h1{font-size:30px;margin:0}
-.splash p{max-width:380px;margin:0;color:var(--muted)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px;color:var(--muted)}
-.chip.on{background:var(--greenD);color:#fff;border-color:var(--greenD)}
-.flash{position:absolute;inset:0;pointer-events:none;border:4px solid var(--green);opacity:0;transition:opacity .4s}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 0 0 .5px var(--edge)}
+.hud{position:absolute;left:0;right:0;top:0;padding:calc(var(--safeT) + 12px) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.hudL,.hudR{display:flex;flex-direction:column;gap:8px;min-width:0}
+.hudR{align-items:flex-end;flex:none}
+.pill{pointer-events:auto;border-radius:22px;min-height:44px;padding:6px 16px;font-size:15px;font-weight:600;line-height:1.25;display:inline-flex;align-items:center;gap:8px;align-self:flex-start}
+.hudR .pill{align-self:flex-end}
+.pill select{-webkit-appearance:none;appearance:none;border:0;background:var(--chev) right center/10px 16px no-repeat;padding:8px 18px 8px 0;margin:-6px 0;font-size:16px;font-weight:600;max-width:172px;text-overflow:ellipsis}
+.pill.small{min-height:0;padding:4px 10px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.pill .muted{font-weight:400}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:#8e8e93}
+.dot.g{background:var(--ringG)} .dot.a{background:var(--ringO)} .dot.r{background:var(--ringR)}
+.setupBox{display:none;border-radius:20px;padding:11px 16px;font-size:15px;font-weight:500;line-height:1.7;pointer-events:none;align-self:flex-start}
+.setupBox .no{color:var(--orange);font-weight:600}
+.setupBox .ok{color:var(--ink2)}
+.lastShot{position:absolute;left:12px;right:12px;max-width:520px;margin:0 auto;bottom:calc(var(--tab) + 76px);border-radius:26px;padding:16px 16px 6px;display:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.stats .k{font-size:13px;color:var(--ink2)}
+.stats .v{font-family:var(--num);font-size:28px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stats .u{font-size:13px;color:var(--ink2)}
+.tip{margin-top:10px;font-size:15px;line-height:1.35}
+.tip b,.good,.warn,.bad{font-weight:600} .good{color:var(--green)} .warn{color:var(--orange)} .bad{color:var(--red)}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.controls{position:absolute;left:0;right:0;bottom:calc(var(--tab) + 12px);display:flex;justify-content:center;align-items:center}
+.stop{width:56px;height:56px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center}
+.stop i{width:22px;height:22px;border-radius:6px;background:var(--ringR)}
+.round{position:absolute;right:20px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.round svg{width:25px;height:25px}
+.flash{position:absolute;inset:0;pointer-events:none;border:4px solid var(--ringG);opacity:0;transition:opacity .4s}
 .flash.on{opacity:1;transition:none}
-/* sheet */
+.splash{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;background:var(--bg);padding:calc(var(--safeT) + 20px) 16px calc(var(--tab) + 28px)}
+.splash>*{width:100%;max-width:640px;margin-left:auto;margin-right:auto;flex:none}
+.lead{color:var(--ink2);padding:0 4px;margin:-8px auto 22px}
+.startBox{margin-top:24px}
+.msg{font-size:15px;text-align:center;color:var(--ink2);margin:12px 0 0;min-height:1.35em}
+.splash .foot{text-align:center;margin-top:auto;padding-top:20px}
+.updBar{display:none;align-items:center;justify-content:space-between;background:var(--cell);border-radius:22px;padding:4px 14px 4px 16px;margin-bottom:16px}
+/* swing detail */
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
-.sheet.on{display:flex}
-.sheetHead{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--safeT) + 10px) 14px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
-.sheetBody{flex:1;overflow-y:auto;padding:14px 14px calc(var(--safeB) + 30px)}
-.lmGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.lmTile{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 10px 8px}
-.lmTile .k{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-.lmTile .v{font-family:var(--mono);font-size:24px;font-weight:700;line-height:1.15}
-.lmTile .v small{font-size:12px;color:var(--muted);font-weight:600;margin-left:2px}
-.lmTile .s{font-size:11px;color:var(--muted)}
-.lmTile.meas{border-color:#2d5a40}
-.lmTile.good{border-color:#2d6a45;background:#13261b} .lmTile.warn{border-color:#6b5420;background:#262012} .lmTile.bad{border-color:#6e3127;background:#291613}
-canvas.traj{width:100%;height:150px;display:block;margin-top:10px;background:var(--panel2);border-radius:12px;border:1px solid var(--line)}
-.score{display:flex;align-items:center;gap:14px}
-.ring{width:84px;height:84px;position:relative;flex:none}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:800}
-.replay{position:relative;background:#000;border-radius:14px;overflow:hidden}
-.replay canvas{width:100%;display:block;aspect-ratio:3/4;object-fit:contain}
-.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.phases canvas{width:100%;aspect-ratio:3/4;background:#000;border-radius:8px;display:block}
-.phases div{font-size:10.5px;color:var(--muted);text-align:center;text-transform:uppercase;font-weight:700;margin-top:3px}
-.fb{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:12px;padding:12px;margin-bottom:8px}
-.fb.bad{border-left-color:var(--red)} .fb.good{border-left-color:var(--green)}
-.fb h4{margin:2px 0 4px;font-size:15px}
-.fb p{margin:3px 0;font-size:14px;color:#d5dfd8}
-.fb .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
-.fb .drill{background:rgba(60,207,126,.07);border-radius:9px;padding:8px 10px;margin-top:7px;font-size:13.5px}
-.fb .drill b{color:var(--green)}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-td.n{font-family:var(--mono);white-space:nowrap}
-.st{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.st.good{background:#173a26;color:var(--green)} .st.warn{background:#3a2e12;color:var(--amber)} .st.bad{background:#3d1a14;color:var(--red)}
-.shot{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
-.shot .no{width:34px;height:34px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:14px}
-.shot .big{font-family:var(--mono);font-weight:700;font-size:17px}
-.avg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
-.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
-.drop input{display:none}
-.prog{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:12px;display:none}
-.prog i{display:block;height:100%;width:0;background:var(--green)}
-.toast{position:fixed;left:50%;bottom:calc(var(--safeB) + 90px);transform:translateX(-50%);background:#eef3ef;color:#0b120e;padding:10px 16px;border-radius:12px;font-weight:650;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
-.toast.on{opacity:1}
-.tipsL li{margin-bottom:6px}
-.note{font-size:12.5px;color:var(--muted)}
-details summary{cursor:pointer;font-weight:650}
+.sheet.on{display:flex;animation:up .32s cubic-bezier(.32,.72,0,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheetHead{position:absolute;z-index:2;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(var(--safeT) + 4px) 14px 4px;min-height:52px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 .5px 0 var(--sep)}
+.sheetHead b{font-weight:600}
+.sheetHead .link{justify-self:end;font-weight:600}
+.sheetBody{flex:1;overflow-y:auto;padding:calc(var(--safeT) + 72px) 16px calc(var(--safeB) + 36px)}
+.hero{display:flex;align-items:center;gap:18px;padding:18px 16px}
+.ring{width:92px;height:92px;position:relative;flex:none}
+.ring canvas{width:92px;height:92px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--num);font-size:32px;font-weight:600;letter-spacing:-.02em}
+.val{font-family:var(--num);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.val small{display:block;font:13px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink2)}
+.sub{display:block;font-size:13px;color:var(--ink2);line-height:1.3}
+canvas.traj{width:100%;height:150px;display:block}
+.replays.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.replay{background:#000;border-radius:22px;overflow:hidden}
+.replay canvas{width:100%;display:block;aspect-ratio:3/4}
+.transport{display:flex;align-items:center;gap:12px;margin-top:8px}
+.transport button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.transport svg{width:18px;height:18px}
+.transport select{-webkit-appearance:none;appearance:none;border:0;background:var(--fill);border-radius:22px;height:44px;padding:0 14px;font-weight:600;text-align:center}
+input[type=range]{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--tint)}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.phases button{display:block}
+.phases canvas{width:100%;aspect-ratio:3/4;background:#000;border-radius:12px;display:block}
+.phases span{display:block;font-size:13px;color:var(--ink2);text-align:center;margin-top:4px}
+.fb{position:relative;padding:16px}
+.fb+.fb::before{content:"";position:absolute;top:0;left:16px;right:16px;height:.5px;background:var(--sep)}
+.fb h4{margin:0;font-size:17px;font-weight:600}
+.fb p{margin:6px 0 0;font-size:15px;line-height:1.42}
+.fb .meta{font-size:13px;color:var(--ink2);margin-top:2px}
+.fb .drill{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--fill);font-size:15px;line-height:1.42}
+summary{cursor:pointer;color:var(--tint);min-height:44px;display:flex;align-items:center;padding:0 16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+.no{font-family:var(--num);color:var(--ink2);min-width:26px;font-variant-numeric:tabular-nums}
+.shotTxt{flex:1;min-width:0}
+.prog{height:4px;background:var(--fill);border-radius:2px;overflow:hidden;margin-top:14px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--tint)}
+#upv{width:100%;max-height:60vh;border-radius:22px;margin-top:16px;display:none;background:#000}
+.toast{position:fixed;left:50%;top:calc(var(--safeT) + 70px);transform:translate(-50%,-12px);background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 0 0 .5px var(--edge),0 8px 28px rgba(0,0,0,.18);padding:12px 20px;border-radius:24px;font-weight:600;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:50;width:max-content;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-transparency:reduce){:root{--glass:var(--cell)}.app.cam{--glass:#1c1c1e}}
 </style>
 </head>
 <body>
-<div class="app">
-<div class="views">
+<div class="app" id="app">
 
-<!-- LIVE -->
 <section class="view on" id="vLive">
   <div class="stage" id="stage">
     <video id="cam" playsinline muted autoplay></video>
@@ -142,138 +168,132 @@ details summary{cursor:pointer;font-weight:650}
     <div class="flash" id="flash"></div>
   </div>
   <div class="hud">
-    <div class="pill" id="status"><span class="dot" id="sdot"></span><span id="stext">Camera off</span></div>
+    <div class="hudL">
+      <div class="pill glass" id="status"><span class="dot" id="sdot"></span><span id="stext">Camera off</span></div>
+      <div class="setupBox glass" id="setupBox"></div>
+    </div>
     <div class="hudR">
-      <label class="pill focusPill clubPill"><span id="viewTag">Face-on</span><select id="liveClub" aria-label="Club"></select></label>
-      <label class="pill focusPill" id="focusPill" style="display:none">Focus<select id="liveFocus" aria-label="Focus"></select></label>
-      <div class="pill small" id="fps" style="display:none">– fps</div>
+      <label class="pill glass"><select id="liveClub" aria-label="Club"></select></label>
+      <label class="pill glass" id="focusPill" style="display:none"><select id="liveFocus" aria-label="Focus"></select></label>
+      <div class="pill small glass" id="fps" style="display:none">– fps</div>
     </div>
   </div>
-  <div class="setupBox" id="setupBox"></div>
-  <div class="lastShot" id="lastShot">
-    <div class="lm" id="lastLm"></div>
+  <div class="lastShot glass" id="lastShot">
+    <div class="stats" id="lastLm"></div>
     <div class="tip" id="lastTip"></div>
-    <div class="row" style="margin-top:8px;justify-content:space-between"><span class="note" id="lastNote"></span><button class="sm ghost" id="btnOpenLast">Full analysis ›</button></div>
+    <div class="between"><span class="note" id="lastNote"></span><button class="link" id="btnOpenLast">Details</button></div>
   </div>
   <div class="controls" id="liveControls" style="display:none">
-    <button class="round" id="btnFlip" title="Switch camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><path d="M9 13a3 3 0 0 0 5.2 2M15 13a3 3 0 0 0-5.2-2"/></svg></button>
-    <button class="bigbtn" id="btnStop" style="background:#f0f3f1;color:#0b120e">Stop</button>
+    <button class="stop" id="btnStop" aria-label="Stop session"><i></i></button>
+    <button class="round glass" id="btnFlip" aria-label="Switch camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11A7.6 7.6 0 0 1 18 7.5L20 10M20 5v5h-5M19.500 13A7.600 7.600 0 0 1 6 16.500L4 14M4 19v-5h5"/></svg></button>
   </div>
   <div class="splash" id="splash">
-    <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#163a26"/><path d="M26 14v34" stroke="#eef3ef" stroke-width="3" stroke-linecap="round"/><path d="M27 15l16 6-16 6z" fill="#3ccf7e"/><ellipse cx="32" cy="49" rx="12" ry="3" fill="#3ccf7e" opacity=".5"/></svg>
     <h1>Golf Assist</h1>
-    <p>Prop your phone on a tripod 3–4 m away with your whole body and club in view. Press start, set up over the ball, and swing. Every swing is picked up, analysed and scored automatically.</p>
-    <div class="chips" id="splashChips"></div>
-    <button class="bigbtn" id="btnStart">Start live session</button>
-    <p class="small" id="splashMsg" aria-live="polite"></p>
-    <div class="updBar" id="updBar"><span id="updText"></span><button class="sm" id="btnUpd">Update now</button></div>
-    <span class="note appVer"></span>
+    <p class="lead">Stand your phone 3 to 4 metres away with your whole body in view.</p>
+    <div class="updBar" id="updBar"><span id="updText"></span><button class="link" id="btnUpd">Update</button></div>
+    <div class="group">
+      <label class="cell"><span>Club</span><select id="stClub"></select></label>
+      <label class="cell"><span>Camera</span><select id="stView"><option value="face">Face-on</option><option value="dtl">Down-the-line</option></select></label>
+      <label class="cell"><span>Focus</span><select id="stFocus"></select></label>
+    </div>
+    <div class="startBox"><button class="primary" id="btnStart">Start Session</button><p class="msg" id="splashMsg" aria-live="polite"></p></div>
+    <p class="foot">Version <span class="appVer"></span></p>
   </div>
 </section>
 
-<!-- SHOTS -->
 <section class="view" id="vShots">
-  <h1>Session</h1>
-  <div class="card" id="avgCard"><div class="muted">No swings yet. Start a live session or analyse a video.</div></div>
-  <div class="card" id="trendCard" style="display:none"><h3>Trend, last 100 swings</h3>
-    <div class="grid2"><select id="trView" aria-label="Camera angle"><option value="face">Face-on</option><option value="dtl">Down-the-line</option></select><select id="trGrp" aria-label="Club type"><option value="driver">Woods</option><option value="iron">Irons</option></select></div>
-    <select id="trMetric" aria-label="Check" style="margin-top:8px"></select>
-    <canvas id="trend" style="width:100%;height:160px;display:block;margin-top:10px"></canvas>
-    <div class="note" id="trNote"></div><div id="trFaults"></div></div>
-  <div class="row" style="justify-content:space-between;margin:6px 0 10px"><h2 style="margin:0">Shots</h2><div class="row"><button class="sm ghost" id="btnCopy">Copy CSV</button><button class="sm ghost" id="btnClear">Clear</button></div></div>
-  <div id="shotList"></div>
+  <h1>Shots</h1>
+  <div class="group pad" id="avgCard"></div>
+  <div id="trendCard" style="display:none"><h2>Trends</h2>
+    <div class="group">
+      <label class="cell"><span>Check</span><select id="trMetric"></select></label>
+      <label class="cell"><span>Camera</span><select id="trView"><option value="face">Face-on</option><option value="dtl">Down-the-line</option></select></label>
+      <label class="cell"><span>Clubs</span><select id="trGrp"><option value="driver">Woods</option><option value="iron">Irons</option></select></label>
+      <div class="cell" style="display:block;padding:16px"><canvas id="trend" style="width:100%;height:160px;display:block"></canvas><div class="note" id="trNote" style="margin-top:10px"></div></div>
+    </div>
+    <div id="trFaults"></div></div>
+  <div class="between" id="histHead"><h2 style="margin-left:0;margin-right:0">History</h2><div style="display:flex;gap:14px;margin-top:20px"><button class="link" id="btnCopy">Copy CSV</button><button class="link del" id="btnClear">Clear</button></div></div>
+  <div class="group" id="shotList"></div>
 </section>
 
-<!-- UPLOAD -->
 <section class="view" id="vUpload">
-  <h1>Analyse a video</h1>
-  <p class="muted small">Use a slow-motion clip from your camera roll for the most accurate timing and speed. Trim it to one swing if you can.</p>
-  <div class="grid2" style="margin-bottom:10px">
-    <label class="f">This clip is<select id="upKind"><option value="me">My swing</option><option value="pro">A pro to compare with</option></select></label>
-    <label class="f">Clip speed<select id="upSlow"><option value="1">Normal speed</option><option value="2">Slowed 2×</option><option value="4">Slowed 4×</option><option value="8">Slowed 8×</option></select></label>
+  <h1>Video</h1>
+  <div class="group">
+    <label class="cell"><span>Clip of</span><select id="upKind"><option value="me">My swing</option><option value="pro">A pro to compare with</option></select></label>
+    <label class="cell"><span>Clip speed</span><select id="upSlow"><option value="1">Normal</option><option value="2">Slowed 2×</option><option value="4">Slowed 4×</option><option value="8">Slowed 8×</option></select></label>
+    <div id="proOpts" style="display:none">
+      <label class="cell"><span>Pro’s name</span><input id="proName" maxlength="40" placeholder="Optional"></label>
+      <label class="cell"><span>Pro plays</span><select id="proHand"><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label>
+    </div>
+    <label class="cell" style="color:var(--tint);cursor:pointer"><span id="pickText">Choose Video</span><input type="file" accept="video/*" id="file" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
   </div>
-  <div class="grid2" id="proOpts" style="display:none;margin-bottom:10px">
-    <label class="f">Pro's name<input id="proName" maxlength="40" placeholder="Optional"></label>
-    <label class="f">Pro is<select id="proHand"><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label>
+  <p class="foot">If the clip plays in slow motion, set how much it was slowed, or tempo and speed will be wrong. A 240 fps clip that plays in slow motion is slowed 8×.</p>
+  <video id="upv" playsinline muted></video>
+  <div class="group" id="upTrim" style="display:none;margin-top:16px">
+    <label class="cell"><span>Start (seconds)</span><input type="number" inputmode="decimal" id="up0" step="0.1" value="0"></label>
+    <label class="cell"><span>End (seconds)</span><input type="number" inputmode="decimal" id="up1" step="0.1" value="0"></label>
   </div>
-  <label class="drop" id="drop"><input type="file" accept="video/*" id="file"><b style="color:var(--ink)">Choose a swing video</b><br><span class="small">Face-on or down-the-line, whole body in shot</span></label>
-  <video id="upv" playsinline muted style="width:100%;border-radius:14px;margin-top:12px;display:none;background:#000"></video>
-  <div class="grid2" id="upTrim" style="display:none;margin-top:10px">
-    <label class="f">Start (s)<input type="number" id="up0" step="0.1" value="0"></label>
-    <label class="f">End (s)<input type="number" id="up1" step="0.1" value="0"></label>
-  </div>
-  <div class="row" style="margin-top:12px"><button id="btnUp" disabled>Analyse swing</button><span class="small muted" id="upMsg"></span></div>
-  <div class="prog" id="upProg"><i></i></div>
-  <p class="note" id="upAs"></p>
-  <p class="note">If the clip plays in slow motion, set how much it was slowed. Otherwise tempo and speed will be wrong. A 240 fps phone clip that plays in slow motion is slowed 8×.</p>
-  <h2>Pro reference swings</h2><div class="card"><div id="proList"></div><div class="note" style="margin-top:6px">One per camera angle, kept on this phone. It plays beside your own swings from that angle.</div></div>
+  <div class="startBox"><button class="primary" id="btnUp" disabled>Analyse Swing</button><div class="prog" id="upProg"><i></i></div><p class="msg" id="upMsg" aria-live="polite"></p></div>
+  <p class="foot" id="upAs"></p>
+  <h2>Pro swings</h2><div class="group" id="proList"></div>
+  <p class="foot">One for each camera angle, kept on this phone. It plays beside your own swings from that angle.</p>
 </section>
 
-<!-- SETTINGS -->
 <section class="view" id="vSet">
   <h1>Settings</h1>
-  <div class="card">
-    <div class="grid2">
-      <label class="f">Camera angle<select id="sView"><option value="face">Face-on</option><option value="dtl">Down-the-line</option></select></label>
-      <label class="f">Handedness<select id="sHand"><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label>
-      <label class="f">Club<select id="sClub"></select></label>
-      <label class="f">Your height (cm)<input id="sHeight" type="number" value="178" min="120" max="220"></label>
-      <label class="f">Speed units<select id="sSpd"><option value="mph">mph</option><option value="kmh">km/h</option></select></label>
-      <label class="f">Distance units<select id="sDist"><option value="m">metres</option><option value="yd">yards</option></select></label>
-      <label class="f">Tracking model<select id="sModel"><option value="lite">Lite (fast, phones)</option><option value="full">Full (more accurate)</option></select></label>
-    </div>
-    <label class="row small" style="margin-top:12px"><input type="checkbox" id="sMirror"> Uploaded video is mirrored</label>
+  <div class="group">
+    <label class="cell"><span>Handedness</span><select id="sHand"><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label>
+    <label class="cell"><span>Height (cm)</span><input id="sHeight" type="number" inputmode="numeric" value="178" min="120" max="220"></label>
+    <label class="cell"><span>Club</span><select id="sClub"></select></label>
+    <label class="cell"><span>Camera</span><select id="sView"><option value="face">Face-on</option><option value="dtl">Down-the-line</option></select></label>
   </div>
-  <div class="card">
-    <h3>Coaching</h3>
-    <div class="grid2">
-      <label class="f" style="grid-column:1/-1">Focus for this camera angle<select id="sFocus"></select></label>
-      <label class="f">Speak feedback<select id="sVoice"><option value="1">Every swing</option><option value="miss">Only when off target</option><option value="hand">When I raise a hand</option><option value="0">Off</option></select></label>
-      <label class="f">What it says<select id="sSay"><option value="short">Coaching only</option><option value="full">Coaching and numbers</option></select></label>
-      <label class="f">Set-up check<select id="sSetup"><option value="1">On</option><option value="0">Off</option></select></label>
-      <label class="f">Record<select id="sCapture"><option value="all">Every full swing</option><option value="strike">Only when I hit a ball</option></select></label>
-      <label class="f" id="sensRow" style="grid-column:1/-1">Strike listening<select id="sSens"><option value="low">Less sensitive (noisy range)</option><option value="normal">Normal</option><option value="high">More sensitive (soft strikes)</option></select></label>
-    </div>
-    <p class="note" style="margin-bottom:0">Raise one hand above your head after any swing to hear its feedback again. Ball-only recording uses the microphone to listen for the strike. Sound is checked on the phone and never saved. A loud hit from the next bay can set it off.</p>
+  <div class="head">Coaching</div>
+  <div class="group">
+    <label class="cell"><span>Focus</span><select id="sFocus"></select></label>
+    <label class="cell"><span>Speak feedback</span><select id="sVoice"><option value="1">Every swing</option><option value="miss">Only when off target</option><option value="hand">When I raise a hand</option><option value="0">Off</option></select></label>
+    <label class="cell"><span>Say</span><select id="sSay"><option value="short">Coaching only</option><option value="full">Coaching and numbers</option></select></label>
+    <label class="cell"><span>Set-up check</span><input type="checkbox" class="sw" role="switch" id="sSetup"></label>
   </div>
-  <div class="card">
-    <h3>Speed calibration</h3>
-    <p class="small muted" style="margin-top:0">Club speed is estimated from how fast your hands move. If you know your real club speed (from a range launch monitor or radar), enter it on any swing's analysis screen and every estimate is scaled to match.</p>
-    <div class="row"><span class="small">Current factor: <b id="calVal">1.00</b></span><button class="sm ghost" id="btnCalReset">Reset</button></div>
+  <p class="foot">Raise one hand above your head after any swing to hear its feedback again.</p>
+  <div class="head">Recording</div>
+  <div class="group">
+    <label class="cell"><span>Only when I hit a ball</span><input type="checkbox" class="sw" role="switch" id="sCapture"></label>
+    <label class="cell" id="sensRow"><span>Sensitivity</span><select id="sSens"><option value="low">Low, for noisy ranges</option><option value="normal">Normal</option><option value="high">High, for soft strikes</option></select></label>
+    <label class="cell"><span>Tracking</span><select id="sModel"><option value="lite">Fast</option><option value="full">More accurate</option></select></label>
+    <label class="cell"><span>Uploaded videos are mirrored</span><input type="checkbox" class="sw" role="switch" id="sMirror"></label>
   </div>
-  <div class="card">
-    <h3>Filming set-up</h3>
-    <ul class="small tipsL" style="padding-left:18px;margin:0">
-      <li><b>Face-on:</b> phone at chest height, square to you, opposite your belt buckle, 3–4 m away. Best for sway, weight shift and rotation.</li>
-      <li><b>Down-the-line:</b> phone at hand height on your toe line, pointing at the target. Best for posture and early extension.</li>
-      <li>Whole body and the club must stay in frame for the whole swing. Good light, fitted clothes.</li>
-      <li>Stand still at address for about a second, so the app can lock your start position.</li>
-    </ul>
+  <p class="foot">Ball-only recording listens for the strike with the microphone. Sound is checked on the phone and never saved. A loud hit from the next bay can set it off.</p>
+  <div class="head">Units</div>
+  <div class="group">
+    <label class="cell"><span>Speed</span><select id="sSpd"><option value="mph">mph</option><option value="kmh">km/h</option></select></label>
+    <label class="cell"><span>Distance</span><select id="sDist"><option value="m">Metres</option><option value="yd">Yards</option></select></label>
   </div>
-  <details class="card"><summary>How the numbers work</summary>
-    <p class="small muted">Body tracking (MediaPipe Pose) runs on your phone; video never leaves it. <b>Measured</b> from your body: tempo, swing phases, turn, sway, posture, hand speed. <b>Estimated</b>: club speed = peak hand speed × a typical ratio for the club; ball speed = club speed × a typical smash factor for a centred strike; launch and spin are typical values for the club; carry and apex come from a ball-flight model fitted to TrackMan tour averages. The app can't see the ball or clubface, so a mishit, slice or hook won't show up. Treat the ball numbers as a guide to how efficiently your body creates speed, not as a radar launch monitor.</p>
-  </details>
-  <div class="card"><h3>App version</h3>
-    <div class="row" style="justify-content:space-between"><b class="appVer" style="font-size:20px"></b><button class="sm ghost" id="btnVer">Check for updates</button></div>
-    <div class="note" id="verState" aria-live="polite" style="margin-top:6px"></div></div>
-  <p class="note">Runs offline after the first load.</p>
+  <div class="head">Speed calibration</div>
+  <div class="group"><div class="cell"><span>Factor</span><span class="val muted" id="calVal">1.00</span></div><button class="cell link" id="btnCalReset">Reset Calibration</button></div>
+  <p class="foot">Club speed is estimated from how fast your hands move. If you know your real club speed, enter it on any swing’s details and later estimates are scaled to match.</p>
+  <div class="head">Help</div>
+  <div class="group">
+    <details class="cell" style="display:block;padding:0"><summary>Where to put the phone</summary><div class="fb" style="padding-top:0"><p><b>Face-on:</b> chest height, square to you, opposite your belt buckle. Best for sway, weight shift and rotation.</p><p><b>Down-the-line:</b> hand height on your toe line, pointing at the target. Best for posture and hand path.</p><p>Keep your whole body and the club in frame, in good light. Stand still at address for about a second so the app can lock your start position.</p></div></details>
+    <details class="cell" style="display:block;padding:0"><summary>How the numbers work</summary><div class="fb" style="padding-top:0"><p><b>From body tracking:</b> tempo, swing phases, turn, sway, posture and hand speed.</p><p><b>Estimated:</b> club speed is peak hand speed times a typical ratio for the club. Ball speed assumes a centred strike. Launch and spin are typical values for the club. Carry and height come from a ball-flight model fitted to TrackMan tour averages.</p><p>The app can’t see the ball or clubface, so a mishit, slice or hook won’t show up. Video never leaves your phone.</p></div></details>
+  </div>
+  <div class="head">About</div>
+  <div class="group"><div class="cell"><span>Version</span><span class="muted appVer"></span></div><button class="cell link" id="btnVer">Check for Updates</button></div>
+  <p class="foot" id="verState" aria-live="polite"></p>
 </section>
-</div>
 
 <nav class="tabs" id="tabs">
-  <button class="on" data-v="vLive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Live</button>
-  <button data-v="vShots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Shots</button>
-  <button data-v="vUpload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Video</button>
-  <button data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  <button class="on" data-v="vLive"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="14" height="12" rx="3.200"/><path d="M17.500 10.600l3.200-2.400c.6-.4 1.300 0 1.300.7v6.200c0 .7-.7 1.100-1.300.7l-3.200-2.400z"/></svg>Live</button>
+  <button data-v="vShots"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4.600" height="8" rx="1.300"/><rect x="9.700" y="4" width="4.600" height="16" rx="1.300"/><rect x="16.400" y="8.500" width="4.600" height="11.500" rx="1.300"/></svg>Shots</button>
+  <button data-v="vUpload"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm4 4.900v6.200c0 .6.600.9 1.100.6l4.700-3.100c.4-.3.4-.9 0-1.200l-4.700-3.100c-.5-.3-1.100 0-1.100.6z"/></svg>Video</button>
+  <button data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M3 7h8M17 7h4M3 17h4M13 17h8"/><circle cx="14" cy="7" r="2.700"/><circle cx="10" cy="17" r="2.700"/></svg>Settings</button>
 </nav>
 </div>
 
-<!-- SHOT DETAIL SHEET -->
-<div class="sheet" id="sheet">
-  <div class="sheetHead"><button class="sm ghost" id="btnClose">‹ Back</button><b id="sheetTitle">Shot</b><span style="width:60px"></span></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheetHead"><span></span><b id="sheetTitle">Swing</b><button class="link" id="btnClose">Done</button></div>
   <div class="sheetBody" id="sheetBody"></div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script type="module">
 import { PoseLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs';
@@ -283,7 +303,7 @@ const MODELS = {
   full: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
 };
 
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '4.0.0';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const DEG = 180/Math.PI;
 const store = {
@@ -299,7 +319,9 @@ const CLUBS = {
   '3w':  {name:'3-wood', ratio:4.8, smash:1.43, launch:11.5, spin:3700, roll:0.07, grp:'driver'},
   hybrid:{name:'Hybrid', ratio:4.5, smash:1.40, launch:13.0, spin:4500, roll:0.05, grp:'driver'},
   '5i':  {name:'5-iron', ratio:4.3, smash:1.36, launch:13.5, spin:5300, roll:0.04, grp:'iron'},
+  '6i':  {name:'6-iron', ratio:4.2, smash:1.34, launch:15.2, spin:5900, roll:0.035, grp:'iron'},
   '7i':  {name:'7-iron', ratio:4.1, smash:1.32, launch:17.0, spin:6500, roll:0.03, grp:'iron'},
+  '8i':  {name:'8-iron', ratio:4.0, smash:1.30, launch:19.0, spin:7250, roll:0.025, grp:'iron'},
   '9i':  {name:'9-iron', ratio:3.9, smash:1.27, launch:21.0, spin:8000, roll:0.02, grp:'iron'},
   pw:    {name:'Wedge',  ratio:3.8, smash:1.24, launch:25.0, spin:9000, roll:0.01, grp:'iron'},
 };
@@ -325,14 +347,14 @@ function loadSettings(){
   const sel = $('#sClub'); sel.innerHTML = Object.entries(CLUBS).map(([k,c])=>`<option value="${k}">${c.name}</option>`).join('');
   $('#sView').value=S.view; $('#sHand').value=S.hand; sel.value=S.club; $('#sHeight').value=S.height;
   $('#sSpd').value=S.spd; $('#sDist').value=S.dist; $('#sModel').value=S.model; $('#sVoice').value=S.voice; $('#sMirror').checked=!!S.mirror;
-  $('#sSay').value=S.say; $('#sSetup').value=S.setup; $('#sCapture').value=S.capture; $('#sSens').value=S.sens;
+  $('#sSay').value=S.say; $('#sSetup').checked=S.setup==='1'; $('#sCapture').checked=S.capture==='strike'; $('#sSens').value=S.sens;
   S.cal = store.get('cal', 1);
   refreshSettingUI();
 }
 function saveSettings(){
   Object.assign(S, { view:$('#sView').value, hand:$('#sHand').value, club:$('#sClub').value, height:+$('#sHeight').value||178,
     spd:$('#sSpd').value, dist:$('#sDist').value, model:$('#sModel').value, voice:$('#sVoice').value, mirror:$('#sMirror').checked,
-    say:$('#sSay').value, setup:$('#sSetup').value, capture:$('#sCapture').value, sens:$('#sSens').value });
+    say:$('#sSay').value, setup:$('#sSetup').checked?'1':'0', capture:$('#sCapture').checked?'strike':'all', sens:$('#sSens').value });
   if(running){ if(S.capture==='strike') openMic(); else closeMic(); if(S.setup!=='1') showSetup(null); }
   const {cal, ...rest} = S; store.set('settings', rest); refreshSettingUI();
 }
@@ -340,17 +362,16 @@ const focusName = v => { const m=METRICS.find(q=>q.id===S.focus[v]); return m?sh
 function setFocus(v){ S.focus={...S.focus,[S.view]:v}; saveSettings(); }
 function refreshSettingUI(){
   const opts='<option value="auto">Biggest fault</option>'+METRICS.filter(m=>m.views.includes(S.view)).map(m=>`<option value="${m.id}">${shortName(m)}</option>`).join('');
-  for(const id of ['#sFocus','#liveFocus']){ $(id).innerHTML=opts; $(id).value=S.focus[S.view]||'auto'; }
+  for(const id of ['#sFocus','#liveFocus','#stFocus']){ $(id).innerHTML=opts; $(id).value=S.focus[S.view]||'auto'; }
   $('#sensRow').style.display=S.capture==='strike'?'flex':'none';
   $('#upAs').textContent=`Will be read as ${S.view==='face'?'face-on':'down-the-line'}, ${CLUBS[S.club].name}. Change that in Settings.`;
-  $('#viewTag').textContent = S.view==='face'?'Face-on':'Down-the-line'; $('#liveClub').innerHTML = $('#sClub').innerHTML; $('#liveClub').value = S.club;
+  for(const id of ['#liveClub','#stClub']){ $(id).innerHTML=$('#sClub').innerHTML; $(id).value=S.club; }
+  $('#stView').value=S.view;
   $('#calVal').textContent = S.cal.toFixed(2);
-  $('#splashChips').innerHTML = [CLUBS[S.club].name, S.view==='face'?'Face-on':'Down-the-line', S.hand==='R'?'Right-handed':'Left-handed', S.height+' cm', 'Focus: '+focusName(S.view)]
-    .map(t=>`<span class="chip">${t}</span>`).join('') + `<span class="chip on" id="chipEdit">Change</span>`;
-  const ce = $('#chipEdit'); if(ce) ce.onclick = () => showView('vSet');
 }
 ['#sView','#sHand','#sClub','#sHeight','#sSpd','#sDist','#sModel','#sVoice','#sMirror','#sSay','#sSetup','#sCapture','#sSens'].forEach(id=>$(id).addEventListener('change', saveSettings));
-$('#sFocus').onchange=e=>setFocus(e.target.value); $('#liveFocus').onchange=e=>{ setFocus(e.target.value); toast('Focus: '+focusName(S.view)); };
+$('#sFocus').onchange=$('#stFocus').onchange=e=>setFocus(e.target.value);
+$('#stView').onchange=e=>{ $('#sView').value=e.target.value; saveSettings(); }; $('#liveFocus').onchange=e=>{ setFocus(e.target.value); toast('Focus: '+focusName(S.view)); };
 $('#btnCalReset').onclick = () => { S.cal=1; store.set('cal',1); refreshSettingUI(); toast('Calibration reset'); };
 const clubGroup = () => CLUBS[CTX.club].grp;
 const fmtSpd = ms => S.spd==='mph' ? ms*2.23694 : ms*3.6;
@@ -360,7 +381,11 @@ const uDist = () => S.dist==='yd'?'yd':'m';
 
 /* ================= ui plumbing ================= */
 let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2400); }
-function showView(id){ $$('.view').forEach(v=>v.classList.toggle('on', v.id===id)); $$('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===id)); if(id==='vShots') renderShots(); }
+function setCam(){ const on=running && $('#vLive').classList.contains('on'); $('#app').classList.toggle('cam',on);
+  $('meta[name=theme-color]').content = on || matchMedia('(prefers-color-scheme:dark)').matches ? '#000000' : '#f2f2f7'; }
+const css = (el,n) => getComputedStyle(el).getPropertyValue(n).trim();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{ setCam(); if($('#vShots').classList.contains('on')) renderShots(); if(openedShot) openShot(openedShot); });
+function showView(id){ $$('.view').forEach(v=>v.classList.toggle('on', v.id===id)); $$('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===id)); if(id==='vShots') renderShots(); setCam(); }
 $$('#tabs button').forEach(b => b.onclick = () => showView(b.dataset.v));
 $('#btnClose').onclick = () => closeSheet();
 
@@ -620,7 +645,7 @@ const liveCtx = () => ({ view:S.view, club:S.club, hand:S.hand, mirror:false, ca
 $('#btnStart').onclick = startLive;
 $('#btnStop').onclick = stopLive;
 $('#btnFlip').onclick = async () => { facing = facing==='environment'?'user':'environment'; try{ await openCamera(); resetLive(); }catch(e){ toast('That camera isn’t available'); } };
-$('#liveClub').onchange = e => { $('#sClub').value=e.target.value; saveSettings(); };
+$('#liveClub').onchange = $('#stClub').onchange = e => { $('#sClub').value=e.target.value; saveSettings(); };
 $('#btnOpenLast').onclick = () => { if(shots.length) openShot(shots[shots.length-1]); };
 
 async function openCamera(){
@@ -641,7 +666,7 @@ async function startLive(){
     msg.textContent = 'Starting camera…';
     await openCamera();
     if(S.capture==='strike') await openMic();
-    msg.textContent = 'Loading body tracking (first time ~10 MB)…';
+    msg.textContent = 'Loading body tracking. The first time takes longer.';
     await getLandmarker();
   }catch(e){
     console.error(e); if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; closeMic(); btn.disabled=false;
@@ -651,14 +676,14 @@ async function startLive(){
   btn.disabled=false;
   $('#splash').style.display='none'; $('#liveControls').style.display='flex'; $('#fps').style.display='inline-flex'; $('#focusPill').style.display='inline-flex';
   try{ wakeLock = await navigator.wakeLock?.request('screen'); }catch(e){}
-  running = true; resetLive(); loop();
+  running = true; setCam(); resetLive(); loop();
 }
 function stopLive(){
   running=false; if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; closeMic();
   try{ wakeLock && wakeLock.release(); }catch(e){}
   resetLive(); $('#lastShot').style.display='none'; $('#focusPill').style.display='none';
   $('#splash').style.display='flex'; $('#liveControls').style.display='none'; $('#fps').style.display='none'; $('#splashMsg').textContent = shots.length? `${shots.length} swing${shots.length>1?'s':''} this session. See the Shots tab.`:'';
-  setStatus('Camera off'); octx.clearRect(0,0,ov.width,ov.height); checkVersion();
+  setCam(); setStatus('Camera off'); octx.clearRect(0,0,ov.width,ov.height); checkVersion();
 }
 function resetLive(){ live.buf=[]; live.thumbs.forEach(t=>t.bmp&&t.bmp.close&&t.bmp.close()); live.thumbs=[]; live.state='search'; live.addr=null; live.addrBox=null; live.ema=null; live.setup=null; live.since=performance.now()/1000; showSetup(null); }
 document.addEventListener('visibilitychange', async()=>{ if(!document.hidden && running){ try{ wakeLock = await navigator.wakeLock?.request('screen'); }catch(e){} } });
@@ -710,7 +735,7 @@ function setupChecks(P){
 }
 function avgPose(n){ const B=live.buf.slice(-n); return B[0].P.map((_,k)=>({x:B.reduce((a,f)=>a+f.P[k].x,0)/B.length, y:B.reduce((a,f)=>a+f.P[k].y,0)/B.length, v:1})); }
 function showSetup(ch){ const el=$('#setupBox'); if(!ch){ el.style.display='none'; return; } el.style.display='block';
-  el.innerHTML=ch.map(c=>`<div class="${c.ok?'ok':'no'}">${c.ok?'✓':'!'} ${c.ok?c.name:c.cue}</div>`).join(''); }
+  el.innerHTML=ch.map(c=>`<div class="${c.ok?'ok':'no'}">${c.ok?c.name+' ✓':c.cue}</div>`).join(''); }
 const talking = () => { try{ return speechSynthesis.speaking; }catch(e){ return false; } };
 function runSetup(t, first){
   const L=live; if(S.setup!=='1' || !L.buf.length) return;
@@ -772,7 +797,7 @@ function updateState(f, t){
   if(!bodyOK(f)){
     if(L.state==='swing' && t-L.swingT0<3) return; // brief dropouts mid-swing are okay
     if(L.state!=='search'){ toIdle(t); L.state='search'; L.addr=null; }
-    setStatus('Step into frame: whole body visible', 'r'); return;
+    setStatus('Step fully into frame', 'r'); return;
   }
   const P=f.P, sh=mid(P[11],P[12]), hp=mid(P[23],P[24]), torso=Math.max(30, dist(sh,hp)), hand=mid(P[15],P[16]);
   // normalised hand speed (torso lengths per second)
@@ -784,12 +809,12 @@ function updateState(f, t){
   switch(L.state){
     case 'search': L.state='idle'; L.since=t; break;
     case 'idle':
-      setStatus('Set up over the ball and hold still', 'a');
-      if(handsLow && L.ema < 0.5){ if(t-L.since > 0.6){ L.state='address'; L.since=t; L.addr=f; L.addrBox=headBox(P); setStatus('Ready: swing when you like', 'g'); beep(); runSetup(t,true); } }
+      setStatus('Set up and hold still', 'a');
+      if(handsLow && L.ema < 0.5){ if(t-L.since > 0.6){ L.state='address'; L.since=t; L.addr=f; L.addrBox=headBox(P); setStatus('Ready to swing', 'g'); beep(); runSetup(t,true); } }
       else L.since=t;
       break;
     case 'address':
-      setStatus('Ready: swing when you like', 'g');
+      setStatus('Ready to swing', 'g');
       if(handsLow && L.ema<0.5 && L.setup) runSetup(t,false);
       if(L.ema >= 0.5 && L.ema < 1.2 && handsLow){ L.addr=f; L.addrBox=headBox(P); } // waggle / re-set
       if(L.ema > 1.2){ L.state='swing'; L.swingT0=t; L.topSeen=false; L.impactT=0; showSetup(null); try{ speechSynthesis.cancel(); }catch(e){} setStatus('Swinging…', 'g'); }
@@ -868,9 +893,9 @@ let pros = {}; // reference swings by camera angle
 async function loadPros(){ try{ for(const r of await idb('pros','readonly',o=>o.getAll())){ use(r.ctx); const s=unpackSeries(r.series); pros[r.id]={ id:r.id, name:r.name, ctx:r.ctx, s, a:analyse(s), packed:r.thumbs, thumbs:null }; } }catch(e){ console.warn(e); } renderPros(); }
 function renderPros(){
   const el=$('#proList'); el.innerHTML='';
-  for(const v of ['face','dtl']){ const p=pros[v], row=document.createElement('div'); row.className='row small'; row.style.cssText='justify-content:space-between;padding:6px 0';
-    const t=document.createElement('span'); t.textContent=(v==='face'?'Face-on: ':'Down-the-line: ')+(p?`${p.name} (${CLUBS[p.ctx.club].name})`:'none yet'); row.append(t);
-    if(p){ const b=document.createElement('button'); b.className='sm ghost'; b.textContent='Remove'; b.onclick=async()=>{ if(!b.dataset.c){ b.dataset.c=1; b.textContent='Tap to confirm'; setTimeout(()=>{ b.textContent='Remove'; delete b.dataset.c; },3000); return; } try{ await idb('pros','readwrite',o=>o.delete(v)); }catch(e){} freeThumbs(p); delete pros[v]; renderPros(); }; row.append(b); }
+  for(const v of ['face','dtl']){ const p=pros[v], row=document.createElement('div'); row.className='cell';
+    const t=document.createElement('span'), sub=document.createElement('span'); t.textContent=v==='face'?'Face-on':'Down-the-line'; sub.className='sub'; sub.textContent=p?`${p.name}, ${CLUBS[p.ctx.club].name}`:'None'; t.append(sub); row.append(t);
+    if(p){ const b=document.createElement('button'); b.className='link del'; b.textContent='Remove'; b.onclick=async()=>{ if(!b.dataset.c){ b.dataset.c=1; b.textContent='Confirm'; setTimeout(()=>{ b.textContent='Remove'; delete b.dataset.c; },3000); return; } try{ await idb('pros','readwrite',o=>o.delete(v)); }catch(e){} freeThumbs(p); delete pros[v]; renderPros(); }; row.append(b); }
     el.append(row); }
 }
 
@@ -939,19 +964,20 @@ function speak(text){
     speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
 }
 function lmTiles(lm){
-  return [['Club speed', fmt(fmtSpd(lm.club),0), uSpd()],['Ball speed', fmt(fmtSpd(lm.ball),0), uSpd()],['Carry', fmt(fmtDist(lm.carry),0), uDist()],['Tempo', fmt(lm.tempo,1), ': 1']]
+  return [['Club', fmt(fmtSpd(lm.club),0), uSpd()],['Ball', fmt(fmtSpd(lm.ball),0), uSpd()],['Carry', fmt(fmtDist(lm.carry),0), uDist()],['Tempo', fmt(lm.tempo,1), 'to 1']]
     .map(([k,v,u])=>`<div><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join('');
 }
 function showLastShot(shot){
   $('#lastShot').style.display='block'; $('#lastLm').innerHTML = lmTiles(shot.a.lm);
   const c=coached(shot), r=c.row; let tag, txt, k;
-  if(c.focus){ k=r.v==null?'warn':c.ok?'good':cls(r.sc); tag='Focus'; txt=`<b>${shortName(r.m)}: ${fmt(r.v,r.m.dec)}${r.v==null?'':r.m.unit}</b> · ${r.v==null?'couldn’t be read':c.ok?'on target':`aim for ${fmt(r.r[0],r.m.dec)} to ${fmt(r.r[1],r.m.dec)}`} ${focusNote(shot,c)}`; }
-  else if(r){ k=cls(r.sc); tag='Fix'; txt=sideOf(r)[0]; } else { k='good'; tag='Nice'; txt='Everything measured was in range.'; }
-  $('#lastTip').innerHTML = `<span class="st ${k}">${tag}</span><span>${txt}</span>`;
-  $('#lastNote').textContent = `Swing #${shot.id} · score ${shot.a.score} · ${CLUBS[shot.club].name}`;
+  if(c.focus){ k=r.v==null?'warn':c.ok?'good':cls(r.sc); tag=c.ok?'On target':'Focus'; txt=`<b>${shortName(r.m)}: ${fmt(r.v,r.m.dec)}${r.v==null?'':r.m.unit}</b>${r.v==null?', couldn’t be read':c.ok?'.':`, aim for ${fmt(r.r[0],r.m.dec)} to ${fmt(r.r[1],r.m.dec)}`} ${focusNote(shot,c)}`; }
+  else if(r){ k=cls(r.sc); tag='Work on'; txt=sideOf(r)[0]; } else { k='good'; tag='Good swing'; txt='Everything measured was in range.'; }
+  $('#lastTip').innerHTML = `<span class="${k}">${tag}</span>&ensp;${txt}`;
+  $('#lastNote').textContent = `Swing ${shot.id}, score ${shot.a.score}, ${CLUBS[shot.club].name}`;
 }
 
 /* ================= shot detail ================= */
+const ICON={play:'<svg viewBox="0 0 18 18" fill="currentColor"><path d="M4 2.600v12.800c0 .8.900 1.300 1.600.9l10-6.400c.6-.4.6-1.300 0-1.700l-10-6.400C4.900 1.300 4 1.800 4 2.600z"/></svg>',pause:'<svg viewBox="0 0 18 18" fill="currentColor"><rect x="3" y="2" width="4.500" height="14" rx="1.300"/><rect x="10.500" y="2" width="4.500" height="14" rx="1.300"/></svg>'};
 let replayTimer=null, openedShot=null;
 function stopReplay(){ if(replayTimer){ cancelAnimationFrame(replayTimer); replayTimer=null; } }
 function closeSheet(){ $('#sheet').classList.remove('on'); stopReplay(); const o=openedShot; openedShot=null;
@@ -971,60 +997,48 @@ async function openShot(shot){
 }
 function renderSheet(shot, pro){
   use(shot.ctx); const a=shot.a, lm=a.lm;
-  $('#sheetTitle').textContent = `Swing #${shot.id} · ${CLUBS[shot.club].name}`;
-  const t = (k,v,u,sub,cl='') => `<div class="lmTile ${cl}"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div><div class="s">${sub}</div></div>`;
+  $('#sheetTitle').textContent = `Swing ${shot.id}`;
+  const big = (k,v,u) => `<div><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`;
+  const line = (k,sub,v,u) => `<div class="cell"><span>${k}<span class="sub">${sub}</span></span><span class="val">${v}${u}</span></div>`;
   const rng = r => `${fmt(r.r[0],r.m.dec)} to ${fmt(r.r[1],r.m.dec)}`;
-  const fbCard = (r,i) => { const [ti,d,dr]=sideOf(r); return `<div class="fb ${r.sc<60?'bad':''}"><div class="meta">${i!=null?`#${i+1} · `:''}${r.m.name}: ${fmt(r.v,r.m.dec)}${r.m.unit} (target ${rng(r)})</div><h4>${ti}</h4><p>${d}</p>${dr?`<div class="drill"><b>Drill:</b> ${dr}</div>`:''}</div>`; };
+  const fbCard = r => { const [ti,d,dr]=sideOf(r); return `<div class="fb"><h4>${ti}</h4><div class="meta"><span class="${cls(r.sc)}">${fmt(r.v,r.m.dec)}${r.m.unit}</span>&ensp;${shortName(r.m)}, target ${rng(r)}</div><p>${d}</p>${dr?`<div class="drill">${dr}</div>`:''}</div>`; };
   const c=coached(shot);
-  let h = `<div class="lmGrid">
-    ${t('Club speed', fmt(fmtSpd(lm.club),0), uSpd(), lm.cal!==1?'est. · calibrated':'estimated')}
-    ${t('Ball speed', fmt(fmtSpd(lm.ball),0), uSpd(), 'est. · centred strike')}
-    ${t('Carry', fmt(fmtDist(lm.carry),0), uDist(), 'estimated')}
-    ${t('Total', fmt(fmtDist(lm.total),0), uDist(), 'est. incl. roll')}
-    ${t('Apex', fmt(fmtDist(lm.apex),0), uDist(), 'estimated')}
-    ${t('Land angle', fmt(lm.land,0), '°', 'estimated')}
-    ${t('Launch', fmt(lm.launch,0), '°', 'typical for club')}
-    ${t('Spin', fmt(lm.spin,0), 'rpm', 'typical for club')}
-    ${t('Hand speed', fmt(fmtSpd(lm.hand),0), uSpd(), 'from tracking', 'meas')}
-    ${t('Tempo', fmt(lm.tempo,1), ':1', 'measured · tour ≈3:1', 'meas '+cls(scoreOf(lm.tempo,[2.7,3.3])))}
-    ${t('Backswing', fmt(lm.bs,2), 's', 'measured', 'meas')}
-    ${t('Downswing', fmt(lm.ds,2), 's', 'measured', 'meas')}
-  </div>
-  <canvas class="traj" id="traj"></canvas>
-  <div class="card" style="margin-top:12px">
-    <div class="row small" style="gap:8px"><span>Real club speed for this swing?</span>
-      <input id="calIn" type="number" inputmode="decimal" placeholder="${uSpd()}" style="width:90px;padding:7px 9px">
-      <button class="sm ghost" id="calBtn">Calibrate</button></div>
-    <div class="note" style="margin-top:6px">Ball numbers assume a centred strike and a straight shot. The app can't see the ball or clubface.</div>
-  </div>
-  <h2>Swing</h2>
-  <div class="card score"><div class="ring"><canvas id="ring" width="168" height="168" style="width:84px;height:84px"></canvas><b>${a.score}</b></div>
-    <div><b>Swing score</b><div class="small muted">vs target ranges for ${CLUBS[shot.club].grp==='driver'?'woods':'irons'}, ${shot.view==='face'?'face-on':'down-the-line'} view. ${a.good.length} of ${a.rows.length} checks on target.</div></div></div>
-  <div class="replays ${pro?'two':''}"><div class="replay"><canvas id="rp" width="600" height="800"></canvas></div>${pro?'<div class="replay"><canvas id="rpPro" width="600" height="800"></canvas></div>':''}</div>
-  ${pro?'<div class="note" id="proCap" style="margin-top:6px"></div>':''}
-  <div class="row" style="margin-top:8px;gap:8px;flex-wrap:nowrap"><button class="sm ghost" id="rpPlay" aria-label="Play or pause">❚❚</button><input type="range" id="rpScrub" min="0" max="1000" value="0" style="flex:1;min-width:0" aria-label="Replay position"><select id="rpSpeed" style="width:auto;padding:6px 8px;font-size:13px" aria-label="Replay speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1">1×</option></select></div>
+  let h = `<div class="group hero"><div class="ring"><canvas id="ring" width="276" height="276"></canvas><b>${a.score}</b></div>
+    <div><b style="font-weight:600">${CLUBS[shot.club].name}</b><span class="sub" style="font-size:15px">${shot.view==='face'?'Face-on':'Down-the-line'}<br>${a.good.length} of ${a.rows.length} checks on target</span></div></div>
+  <div class="replays ${pro?'two':''}" style="margin-top:16px"><div class="replay"><canvas id="rp" width="600" height="800"></canvas></div>${pro?'<div class="replay"><canvas id="rpPro" width="600" height="800"></canvas></div>':''}</div>
+  <div class="transport"><button id="rpPlay" aria-label="Play or pause">${ICON.pause}</button><input type="range" id="rpScrub" min="0" max="1000" value="0" aria-label="Replay position"><select id="rpSpeed" aria-label="Replay speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1">1×</option></select></div>
   <div class="phases" id="phs"></div>
-  ${c.focus?`<h2>Your focus</h2>${c.ok?`<div class="fb good"><div class="meta">target ${rng(c.row)}</div><h4>${shortName(c.row.m)}: ${fmt(c.row.v,c.row.m.dec)}${c.row.m.unit}, on target</h4></div>`:c.row.v==null?'<div class="fb"><h4>Couldn’t be read on this swing</h4></div>':fbCard(c.row)}`:''}
-  ${pro?'<h2>Biggest differences from the pro</h2><div id="proDiff"></div>':''}
-  <h2>What to work on</h2><div id="fbBox"></div>
-  <h2>All measurements</h2><div class="card" style="padding:6px 10px;overflow-x:auto"><table id="mt"></table></div>
-  <p class="note">Rotation and joint angles are 3D estimates from one camera (about ±10°). Distances in cm are scaled from your height. Tap a phase picture to jump the replay there.</p>
-  <button class="sm ghost" id="delShot">Delete this swing</button>`;
+  ${pro?'<p class="foot" id="proCap"></p>':''}
+  ${c.focus?`<h2>Your focus</h2><div class="group">${c.ok?`<div class="fb"><h4>${shortName(c.row.m)}</h4><div class="meta"><span class="good">${fmt(c.row.v,c.row.m.dec)}${c.row.m.unit}, on target</span>&ensp;Target ${rng(c.row)}</div></div>`:c.row.v==null?'<div class="fb"><h4>Couldn’t be read on this swing</h4></div>':fbCard(c.row)}</div>`:''}
+  <h2>What to work on</h2><div class="group" id="fbBox"></div>
+  ${pro?'<h2>Biggest differences from the pro</h2><div class="group" id="proDiff"></div>':''}
+  <h2>Ball flight</h2>
+  <div class="group"><div class="pad"><div class="stats" style="grid-template-columns:repeat(3,1fr)">${big('Club speed',fmt(fmtSpd(lm.club),0),uSpd())}${big('Ball speed',fmt(fmtSpd(lm.ball),0),uSpd())}${big('Carry',fmt(fmtDist(lm.carry),0),uDist())}</div><canvas class="traj" id="traj" style="margin-top:14px"></canvas></div>
+    ${line('Total','Estimated, with roll',fmt(fmtDist(lm.total),0),' '+uDist())}
+    ${line('Height','Estimated',fmt(fmtDist(lm.apex),0),' '+uDist())}
+    ${line('Landing angle','Estimated',fmt(lm.land,0),'°')}
+    ${line('Launch angle','Typical for this club',fmt(lm.launch,0),'°')}
+    ${line('Spin','Typical for this club',fmt(lm.spin,0),' rpm')}
+    ${line('Hand speed','From body tracking',fmt(fmtSpd(lm.hand),0),' '+uSpd())}
+    <label class="cell"><span>Real club speed<span class="sub">If you know it</span></span><input id="calIn" type="number" inputmode="decimal" placeholder="${uSpd()}"></label>
+    <button class="cell link" id="calBtn">Calibrate</button></div>
+  <p class="foot">Speeds and distances are estimates that assume a centred strike and a straight shot. The app can’t see the ball or clubface.${lm.cal!==1?' Your calibration is applied.':''}</p>
+  <h2>All checks</h2><div class="group" id="mt"></div>
+  <p class="foot">Angles are 3D estimates from one camera, good to about 10°. Distances are scaled from your height.</p>
+  <div class="group" style="margin-top:28px"><button class="cell link del" id="delShot" style="justify-content:center">Delete Swing</button></div>`;
   $('#sheetBody').innerHTML = h; $('#sheet').classList.add('on'); $('#sheetBody').scrollTop=0;
   drawTraj($('#traj'), lm); drawRing($('#ring'), a.score);
   const rest=a.issues.filter(r=>!(c.focus && r===c.row)); let fb='';
-  if(!a.issues.length) fb += `<div class="fb good"><h4>Everything measured is in range</h4><p>Keep the tempo and repeat it. Try filming from the other angle to check the rest.</p></div>`;
-  rest.slice(0,3).forEach((r,i)=>{ fb += fbCard(r,i); });
-  if(rest.length>3) fb += `<details class="card"><summary>${rest.length-3} more</summary><div style="margin-top:8px">${rest.slice(3).map(r=>fbCard(r)).join('')}</div></details>`;
-  if(a.good.length) fb += `<div class="fb good"><h4>Strengths</h4><p>${a.good.map(r=>`${shortName(r.m)} (${fmt(r.v,r.m.dec)}${r.m.unit})`).join(' · ')}</p></div>`;
+  if(!rest.length) fb += `<div class="fb"><h4>${a.issues.length?'Nothing else is off target':'Everything measured is in range'}</h4><p>${a.issues.length?'Keep working on your focus.':'Keep the tempo and repeat it. Film from the other angle to check the rest.'}</p></div>`;
+  rest.slice(0,3).forEach(r=>{ fb += fbCard(r); });
+  if(rest.length>3) fb += `<details class="cell" style="display:block;padding:0"><summary>Show ${rest.length-3} more</summary>${rest.slice(3).map(fbCard).join('')}</details>`;
   $('#fbBox').innerHTML = fb;
-  let mt = `<tr><th>Check</th><th>You</th>${pro?'<th>Pro</th>':''}<th>Target</th><th></th></tr>`;
-  a.rows.forEach(r=>{ const pv=pro?pro.a.metrics[r.m.id]:null; mt += `<tr><td>${r.m.name}</td><td class="n">${fmt(r.v,r.m.dec)}${r.v!=null?r.m.unit:''}</td>${pro?`<td class="n">${fmt(pv,r.m.dec)}</td>`:''}<td class="n">${rng(r)}</td><td>${r.sc==null?'':r.sc>=90?'<span class="st good">OK</span>':`<span class="st ${cls(r.sc)}">${r.v<r.r[0]?'Low':'High'}</span>`}</td></tr>`; });
+  const mt = a.rows.map(r=>{ const pv=pro?pro.a.metrics[r.m.id]:null; return `<div class="cell"><span>${shortName(r.m)}<span class="sub">Target ${rng(r)}${r.m.unit==='°'||r.m.unit===':1'?r.m.unit:' '+r.m.unit}${pv!=null?`, pro ${fmt(pv,r.m.dec)}`:''}</span></span><span class="val">${fmt(r.v,r.m.dec)}${r.v==null?'':r.m.unit}<small class="${cls(r.sc)}">${r.sc==null?'Not read':r.sc>=90?'On target':r.v<r.r[0]?'Low':'High'}</small></span></div>`; }).join('');
   $('#mt').innerHTML = mt;
   if(pro){
     $('#proCap').textContent = `You on the left, ${pro.name} on the right. Both are lined up at address, top, impact and finish, so the timing is matched.` + (CLUBS[pro.ctx.club].grp!==CLUBS[shot.club].grp?` The pro clip is a ${CLUBS[pro.ctx.club].name}, so expect some differences.`:'');
     const ds=a.rows.map(r=>({r,pv:pro.a.metrics[r.m.id]})).filter(q=>q.r.v!=null&&q.pv!=null).map(q=>({...q,d:Math.abs(q.r.v-q.pv)/(q.r.r[1]-q.r.r[0])})).filter(q=>q.d>0.5).sort((x,y)=>y.d-x.d).slice(0,3);
-    $('#proDiff').innerHTML = ds.length? ds.map(q=>`<div class="fb"><h4>${shortName(q.r.m)}</h4><p>You ${fmt(q.r.v,q.r.m.dec)}${q.r.m.unit}, pro ${fmt(q.pv,q.r.m.dec)}${q.r.m.unit}${q.r.sc>=90?'. Yours is still inside the target range.':''}</p></div>`).join('') : '<div class="fb good"><h4>Close match on everything measured</h4></div>';
+    $('#proDiff').innerHTML = ds.length? ds.map(q=>`<div class="fb"><h4>${shortName(q.r.m)}</h4><p>You ${fmt(q.r.v,q.r.m.dec)}${q.r.m.unit}, pro ${fmt(q.pv,q.r.m.dec)}${q.r.m.unit}${q.r.sc>=90?'. Yours is still inside the target range.':''}</p></div>`).join('') : '<div class="fb"><h4>Close match on everything measured</h4></div>';
   }
   $('#calBtn').onclick = () => {
     const real = parseFloat($('#calIn').value); if(!(real>20)) { toast('Enter your real club speed'); return; }
@@ -1034,26 +1048,25 @@ function renderSheet(shot, pro){
     if(shot.saved) idb('replays','readwrite',o=>{ const g=o.get(shot.id); g.onsuccess=()=>{ if(g.result){ g.result.ctx=shot.ctx; o.put(g.result); } }; return g; }).catch(()=>{});
     toast(`Calibrated: factor ${S.cal.toFixed(2)}`); openShot(shot);
   };
-  $('#delShot').onclick = async e => { const b=e.target; if(!b.dataset.c){ b.dataset.c=1; b.textContent='Tap again to delete'; setTimeout(()=>{ b.textContent='Delete this swing'; delete b.dataset.c; },3000); return; }
+  $('#delShot').onclick = async e => { const b=e.target; if(!b.dataset.c){ b.dataset.c=1; b.textContent='Tap Again to Delete'; setTimeout(()=>{ b.textContent='Delete Swing'; delete b.dataset.c; },3000); return; }
     shot.deleted=true; shots=shots.filter(x=>x!==shot); store.set('shots', store.get('shots',[]).filter(r=>r.id!==shot.id)); replayIds.delete(shot.id);
     idb('replays','readwrite',o=>o.delete(shot.id)).catch(()=>{}); $('#lastShot').style.display='none'; closeSheet(); renderShots(); toast('Swing deleted'); };
   setupReplay(shot, pro);
 }
 function drawTraj(cv, lm){
-  const dpr=devicePixelRatio||1, r=cv.getBoundingClientRect(); cv.width=r.width*dpr; cv.height=r.height*dpr; const x=cv.getContext('2d'); x.scale(dpr,dpr);
+  const dpr=devicePixelRatio||1, r=cv.getBoundingClientRect(); cv.width=r.width*dpr; cv.height=r.height*dpr; const x=cv.getContext('2d'); x.scale(dpr,dpr); const ink=css(cv,'--ink'), ink2=css(cv,'--ink2'), sep=css(cv,'--sep'), tint=css(cv,'--tint');
   const W=r.width, H=r.height, pl=10, pb=22, pt=12; const maxX=Math.max(lm.total, 50), maxY=Math.max(lm.apex*1.3, maxX*0.12);
   const X=v=>pl+v/maxX*(W-pl*2), Y=v=>H-pb-v/maxY*(H-pb-pt);
-  x.strokeStyle='#24332a'; x.fillStyle='#93a39a'; x.font='11px -apple-system,sans-serif'; x.textAlign='center';
+  x.strokeStyle=sep; x.lineWidth=.5; x.fillStyle=ink2; x.font='12px -apple-system,system-ui,sans-serif'; x.textAlign='center';
   const step = S.dist==='yd' ? 50*0.9144 : 50;
   for(let d=step; d<maxX; d+=step){ x.beginPath(); x.moveTo(X(d),pt); x.lineTo(X(d),H-pb); x.stroke(); x.fillText(Math.round(fmtDist(d)), Math.min(X(d),W-14), H-6); }
-  x.strokeStyle='#3ccf7e'; x.lineWidth=2.5; x.beginPath(); lm.path.forEach((p,i)=> i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.stroke();
-  x.strokeStyle='rgba(60,207,126,.4)'; x.setLineDash([4,4]); x.beginPath(); x.moveTo(X(lm.carry),Y(0)); x.lineTo(X(lm.total),Y(0)); x.stroke(); x.setLineDash([]);
-  x.fillStyle='#eef3ef'; x.beginPath(); x.arc(X(lm.carry),Y(0),3.5,0,7); x.fill();
-  x.textAlign='left'; x.fillText(`${Math.round(fmtDist(lm.carry))} ${uDist()} carry · apex ${Math.round(fmtDist(lm.apex))} ${uDist()}`, pl+2, pt+2);
+  x.strokeStyle=tint; x.lineWidth=3; x.lineCap='round'; x.beginPath(); lm.path.forEach((p,i)=> i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.stroke();
+  x.strokeStyle=ink2; x.lineWidth=1.5; x.setLineDash([2,5]); x.beginPath(); x.moveTo(X(lm.carry),Y(0)); x.lineTo(X(lm.total),Y(0)); x.stroke(); x.setLineDash([]);
+  x.fillStyle=tint; x.beginPath(); x.arc(X(lm.carry),Y(0),4.5,0,7); x.fill();
 }
-function drawRing(cv, v){ const x=cv.getContext('2d'), W=cv.width, r=W*0.4; x.lineWidth=W*0.1; x.lineCap='round';
-  x.strokeStyle='#24332a'; x.beginPath(); x.arc(W/2,W/2,r,0,7); x.stroke();
-  x.strokeStyle = v>=85?'#3ccf7e':v>=65?'#f2b441':'#ef6a55'; x.beginPath(); x.arc(W/2,W/2,r,-Math.PI/2,-Math.PI/2+Math.PI*2*v/100); x.stroke(); }
+function drawRing(cv, v){ const x=cv.getContext('2d'), W=cv.width, r=W*0.4; x.lineWidth=W*0.105; x.lineCap='round';
+  x.strokeStyle=css(cv,'--fill'); x.beginPath(); x.arc(W/2,W/2,r,0,7); x.stroke();
+  x.strokeStyle = css(cv, v>=85?'--ringG':v>=65?'--ringO':'--ringR'); x.beginPath(); x.arc(W/2,W/2,r,-Math.PI/2,-Math.PI/2+Math.PI*2*v/100); x.stroke(); }
 
 /* draws any frame of any swing (yours or the pro's) into a canvas */
 function makeRenderer(sw){
@@ -1085,18 +1098,18 @@ function matchFrame(a, b, i){
 function setupReplay(shot, pro){
   const s=shot.s, R=makeRenderer(shot), Q=pro?makeRenderer(pro):null, cv=$('#rp'), pv=$('#rpPro'), ctx=cv.getContext('2d'), {i0,i1}=R;
   const names=[['A','Address'],['T','Top'],['I','Impact'],['F','Finish']];
-  $('#phs').innerHTML = names.map(([k,n])=>`<div><canvas width="240" height="320" data-k="${k}"></canvas><div>${n}</div></div>`).join('');
+  $('#phs').innerHTML = names.map(([k,n])=>`<button data-k="${k}"><canvas width="240" height="320"></canvas><span>${n}</span></button>`).join('');
   let cur=i0, playing=true, last=performance.now(), acc=0;
   const scrub=$('#rpScrub'), spdSel=$('#rpSpeed'); spdSel.value='0.25';
   const draw=()=>{ R.render(cur, cv); if(Q) Q.render(matchFrame(R,Q,cur), pv); scrub.value = Math.round((cur-i0)/(i1-i0)*1000);
-    const lab = (names.find(([k])=>s.ph[k]===cur)||[])[1]||'', big=pro?34:20;
-    ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(10,10,big*11.5,big*1.7); ctx.fillStyle='#fff'; ctx.font=`600 ${big}px -apple-system,sans-serif`; ctx.fillText(`${(s.frames[cur].t-s.frames[s.ph.A].t).toFixed(2)} s ${lab}`, 20, 10+big*1.2); };
-  const pause=()=>{ playing=false; $('#rpPlay').textContent='▶'; };
-  names.forEach(([k])=>{ const c=$(`#phs [data-k=${k}]`); R.render(s.ph[k], c); c.onclick=()=>{ cur=s.ph[k]; pause(); draw(); }; });
+    const lab = (names.find(([k])=>s.ph[k]===cur)||[])[1]||'', big=pro?36:24;
+    ctx.font=`600 ${big}px -apple-system,system-ui,sans-serif`; const tx=`${lab?lab+'  ':''}${Math.max(0,s.frames[cur].t-s.frames[s.ph.A].t).toFixed(2)} s`, tw=ctx.measureText(tx).width; ctx.fillStyle='rgba(0,0,0,.5)'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(20,20,tw+big*1.4,big*1.9,big*.95):ctx.rect(20,20,tw+big*1.4,big*1.9); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText(tx,20+big*.7,20+big*1.3); };
+  const pause=()=>{ playing=false; $('#rpPlay').innerHTML=ICON.play; };
+  names.forEach(([k])=>{ const c=$(`#phs [data-k=${k}]`); R.render(s.ph[k], c.firstElementChild); c.onclick=()=>{ cur=s.ph[k]; pause(); draw(); }; });
   const tick=now=>{ if(openedShot!==shot) return; const d=Math.min(100,now-last); last=now;
     if(playing){ acc += d/1000*(+spdSel.value); let moved=false; while(acc>=s.dt){ acc-=s.dt; cur++; moved=true; if(cur>i1){ cur=i0; acc=-0.2; } } if(moved) draw(); }
     replayTimer=requestAnimationFrame(tick); };
-  $('#rpPlay').onclick=()=>{ playing=!playing; $('#rpPlay').textContent=playing?'❚❚':'▶'; };
+  $('#rpPlay').onclick=()=>{ playing=!playing; $('#rpPlay').innerHTML=playing?ICON.pause:ICON.play; };
   scrub.oninput=()=>{ pause(); cur = i0 + Math.round(scrub.value/1000*(i1-i0)); draw(); };
   draw(); replayTimer=requestAnimationFrame(tick);
 }
@@ -1105,22 +1118,17 @@ function setupReplay(shot, pro){
 function renderShots(){
   const all = store.get('shots', []), sess = shots.map(x=>x.rec), list = $('#shotList');
   renderTrend(all);
-  if(!all.length){ $('#avgCard').innerHTML='<div class="muted">No swings yet. Start a live session or analyse a video.</div>'; list.innerHTML=''; return; }
+  $('#histHead').style.display=all.length?'flex':'none';
+  if(!all.length){ $('#avgCard').innerHTML='<b style="font-weight:600">No swings yet</b><div class="muted" style="font-size:15px;margin-top:2px">Start a session or analyse a video.</div>'; list.innerHTML=''; return; }
   const src = sess.length? sess : all.slice(-20), avg = k => src.reduce((a,b)=>a+(b[k]||0),0)/src.length;
-  $('#avgCard').innerHTML = `<div class="small muted" style="margin-bottom:8px">${sess.length?`This session · ${sess.length} swing${sess.length>1?'s':''}`:`Last ${src.length} saved swings`} · averages</div>
-    <div class="avg lm">
-      <div><div class="k">Club spd</div><div class="v">${fmt(fmtSpd(avg('club_ms')),0)}</div><div class="u">${uSpd()}</div></div>
-      <div><div class="k">Carry</div><div class="v">${fmt(fmtDist(avg('carry_m')),0)}</div><div class="u">${uDist()}</div></div>
-      <div><div class="k">Tempo</div><div class="v">${fmt(avg('tempo'),1)}</div><div class="u">: 1</div></div>
-      <div><div class="k">Score</div><div class="v">${fmt(avg('score'),0)}</div><div class="u">/ 100</div></div>
-    </div>`;
+  const big=(k,v,u)=>`<div><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`;
+  $('#avgCard').innerHTML = `<div style="font-weight:600;margin-bottom:10px">${sess.length?`This session, ${sess.length} swing${sess.length>1?'s':''}`:`Last ${src.length} swing${src.length>1?'s':''}`}</div>
+    <div class="stats">${big('Club',fmt(fmtSpd(avg('club_ms')),0),uSpd())}${big('Carry',fmt(fmtDist(avg('carry_m')),0),uDist())}${big('Tempo',fmt(avg('tempo'),1),'to 1')}${big('Score',fmt(avg('score'),0),'of 100')}</div><div class="note" style="margin-top:8px">Averages. Speed and carry are estimates.</div>`;
   const can = id => replayIds.has(id) || shots.some(x=>x.id===id);
   list.innerHTML = all.slice().reverse().slice(0,100).map(r=>{ const d=new Date(r.when), op=can(r.id);
-    return `<div class="shot" data-id="${r.id}" style="${op?'cursor:pointer':''}"><div class="no">${r.id}</div>
-      <div><div class="big">${fmt(fmtSpd(r.club_ms),0)} ${uSpd()} · ${fmt(fmtDist(r.carry_m),0)} ${uDist()}</div>
-      <div class="small muted">${CLUBS[r.club]?.name||r.club} · ${r.view==='dtl'?'down-the-line':'face-on'} · tempo ${fmt(r.tempo,1)} · ${d.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</div>
-      ${r.top?`<div class="small" style="color:var(--amber)">${r.top}</div>`:''}</div>
-      <div style="text-align:right"><div class="big">${r.score}</div><div class="small muted">${op?'replay ›':'score'}</div></div></div>`; }).join('');
+    return `<button class="cell shot" data-id="${r.id}"><div class="no">${r.id}</div>
+      <div class="shotTxt">${CLUBS[r.club]?.name||r.club}, ${fmt(fmtDist(r.carry_m),0)} ${uDist()}<span class="sub">${r.top||'Everything in range'}</span><span class="sub">${r.view==='dtl'?'Down-the-line':'Face-on'}, ${d.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></div>
+      <span class="val">${r.score}</span>${op?'<svg class="chevR" viewBox="0 0 8 14" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>':''}</button>`; }).join('');
   $$('#shotList .shot').forEach(el=>el.onclick=()=>{ const id=+el.dataset.id; if(can(id)) openShotId(id); else toast(`Only the last ${KEEP_REPLAYS} replays are kept`); });
 }
 const TR = { view:null, grp:null, id:null };
@@ -1137,26 +1145,26 @@ function renderTrend(all){
   const mean=a=>a.reduce((x,y)=>x+y,0)/a.length; let txt;
   if(!pts.length) txt='No swings with this club type and camera angle yet.';
   else { const now=pts.slice(-10), before=pts.slice(-20,-10), inN=pts.filter(v=>v>=r[0]&&v<=r[1]).length;
-    txt=`${pts.length} swing${pts.length>1?'s':''} · ${Math.round(inN/pts.length*100)}% on target · last ${now.length} average ${fmt(mean(now),m.dec)}${m.unit}`;
+    txt=`${pts.length} swing${pts.length>1?'s':''}, ${Math.round(inN/pts.length*100)}% on target. Last ${now.length} average ${fmt(mean(now),m.dec)}${m.unit}`;
     if(before.length>=5){ const d=missBy(mean(before),r)-missBy(mean(now),r), w=r[1]-r[0]; txt+=`, ${before.length} before that ${fmt(mean(before),m.dec)}${m.unit}. ${d>0.05*w?'Moving towards the target.':d<-0.05*w?'Moving away from the target.':'Holding steady.'}`; } }
   $('#trNote').textContent=txt;
   const rec=trendData(usable).slice(-20), miss=ms.map(q=>{ const vs=rec.map(x=>x.m[q.id]).filter(v=>v!=null); return { q, n:vs.length, p:vs.length?vs.filter(v=>scoreOf(v,q.r[TR.grp])<90).length/vs.length:0 }; }).filter(x=>x.n>=3&&x.p>0).sort((a,b)=>b.p-a.p).slice(0,3);
-  $('#trFaults').innerHTML = miss.length?`<div class="small muted" style="margin:10px 0 4px">Most often off target (last ${rec.length})</div>`+miss.map(x=>`<div class="row small" style="justify-content:space-between;flex-wrap:nowrap;padding:3px 0"><span>${shortName(x.q)}</span><b>${Math.round(x.p*100)}%</b></div>`).join(''):'';
+  $('#trFaults').innerHTML = miss.length?`<div class="head">Most often off target, last ${rec.length} swing${rec.length>1?'s':''}</div><div class="group">`+miss.map(x=>`<div class="cell"><span>${shortName(x.q)}</span><span class="val muted">${Math.round(x.p*100)}%</span></div>`).join('')+'</div>':'';
 }
 function drawTrend(cv, pts, r, m){
   const dpr=devicePixelRatio||1, b=cv.getBoundingClientRect(); cv.width=b.width*dpr; cv.height=b.height*dpr; const x=cv.getContext('2d'); x.scale(dpr,dpr);
   const W=b.width,H=b.height,pl=40,pr=10,pt=10,pb=10; let lo=Math.min(r[0],...pts), hi=Math.max(r[1],...pts); const pad=(hi-lo)*0.12||1; lo-=pad; hi+=pad;
   const X=i=>pts.length<2?(pl+W-pr)/2:pl+i/(pts.length-1)*(W-pl-pr), Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
-  x.fillStyle='rgba(60,207,126,.13)'; x.fillRect(pl,Y(r[1]),W-pl-pr,Y(r[0])-Y(r[1]));
-  x.fillStyle='#93a39a'; x.font='11px -apple-system,sans-serif'; x.textAlign='right'; x.fillText(fmt(r[1],m.dec),pl-6,Y(r[1])+4); x.fillText(fmt(r[0],m.dec),pl-6,Y(r[0])+4);
-  x.strokeStyle='#58a6ff'; x.lineWidth=2; x.beginPath(); pts.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v))); x.stroke();
-  pts.forEach((v,i)=>{ x.fillStyle=v>=r[0]&&v<=r[1]?'#3ccf7e':'#f2b441'; x.beginPath(); x.arc(X(i),Y(v),pts.length>50?2:3.5,0,7); x.fill(); });
+  x.globalAlpha=.14; x.fillStyle=css(cv,'--ringG'); x.beginPath(); x.roundRect?x.roundRect(pl,Y(r[1]),W-pl-pr,Y(r[0])-Y(r[1]),8):x.rect(pl,Y(r[1]),W-pl-pr,Y(r[0])-Y(r[1])); x.fill(); x.globalAlpha=1;
+  x.fillStyle=css(cv,'--ink2'); x.font='12px -apple-system,system-ui,sans-serif'; x.textAlign='right'; x.fillText(fmt(r[1],m.dec),pl-6,Y(r[1])+4); x.fillText(fmt(r[0],m.dec),pl-6,Y(r[0])+4);
+  x.strokeStyle=css(cv,'--ink2'); x.lineWidth=1.5; x.lineJoin='round'; const G=css(cv,'--ringG'), O=css(cv,'--ringO'); x.beginPath(); pts.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v))); x.stroke();
+  pts.forEach((v,i)=>{ x.fillStyle=v>=r[0]&&v<=r[1]?G:O; x.beginPath(); x.arc(X(i),Y(v),pts.length>50?2:3.5,0,7); x.fill(); });
 }
 $('#trView').onchange=e=>{ TR.view=e.target.value; renderTrend(store.get('shots',[])); };
 $('#trGrp').onchange=e=>{ TR.grp=e.target.value; renderTrend(store.get('shots',[])); };
 $('#trMetric').onchange=e=>{ TR.id=e.target.value; renderTrend(store.get('shots',[])); };
 $('#btnClear').onclick = async e => { const b=e.target; if(b.dataset.c){ store.set('shots',[]); shots.forEach(s=>{ s.deleted=true; freeThumbs(s); }); shots=[]; replayIds.clear(); try{ await idb('replays','readwrite',o=>o.clear()); }catch(_){}
-  $('#lastShot').style.display='none'; TR.view=null; renderShots(); b.textContent='Clear'; delete b.dataset.c; toast('History and replays cleared'); } else { b.dataset.c=1; b.textContent='Tap to confirm'; setTimeout(()=>{ b.textContent='Clear'; delete b.dataset.c; },3000); } };
+  $('#lastShot').style.display='none'; TR.view=null; renderShots(); b.textContent='Clear'; delete b.dataset.c; toast('History and replays cleared'); } else { b.dataset.c=1; b.textContent='Confirm'; setTimeout(()=>{ b.textContent='Clear'; delete b.dataset.c; },3000); } };
 $('#btnCopy').onclick = async () => {
   const all=store.get('shots',[]), rows=[['#','date','club','view','club_speed_'+uSpd(),'ball_speed_'+uSpd(),'carry_'+uDist(),'total_'+uDist(),'tempo','backswing_s','downswing_s','score','top_fix',...METRICS.map(m=>m.id)]];
   all.forEach(r=>rows.push([r.id,new Date(r.when).toISOString(),r.club,r.view,fmt(fmtSpd(r.club_ms),1),fmt(fmtSpd(r.ball_ms),1),fmt(fmtDist(r.carry_m),0),fmt(fmtDist(r.total_m),0),fmt(r.tempo,2),fmt(r.bs,2),fmt(r.ds,2),r.score,'"'+(r.top||'')+'"',...METRICS.map(m=>r.m&&r.m[m.id]!=null?r.m[m.id]:'')]));
@@ -1166,9 +1174,9 @@ $('#btnCopy').onclick = async () => {
 /* ================= upload ================= */
 const upv=$('#upv'); let upURL=null;
 const upPro = () => $('#upKind').value==='pro';
-$('#upKind').onchange = () => { $('#proOpts').style.display=upPro()?'grid':'none'; $('#btnUp').textContent=upPro()?'Save as pro reference':'Analyse swing'; };
+$('#upKind').onchange = () => { $('#proOpts').style.display=upPro()?'block':'none'; $('#btnUp').textContent=upPro()?'Save Pro Swing':'Analyse Swing'; };
 $('#file').onchange = e => { const f=e.target.files[0]; if(!f) return; if(upURL) URL.revokeObjectURL(upURL); upURL=URL.createObjectURL(f); upv.src=upURL; upv.style.display='block'; upv.controls=true; $('#upMsg').textContent='Loading…';
-  upv.onloadedmetadata=()=>{ $('#upTrim').style.display='grid'; $('#up0').value=0; $('#up1').value=Math.min(upv.duration,30).toFixed(1); $('#btnUp').disabled=false; $('#upMsg').textContent=`${upv.duration.toFixed(1)} s · ${upv.videoWidth}×${upv.videoHeight}`; };
+  upv.onloadedmetadata=()=>{ $('#upTrim').style.display='block'; $('#pickText').textContent='Choose Another Video'; $('#up0').value=0; $('#up1').value=Math.min(upv.duration,30).toFixed(1); $('#btnUp').disabled=false; $('#upMsg').textContent=`${upv.duration.toFixed(1)} s · ${upv.videoWidth}×${upv.videoHeight}`; };
   upv.onerror=()=>{ $('#upMsg').textContent="Can't decode this video here. Try an MP4 (H.264)."; }; };
 function seek(v,t){ return new Promise(res=>{ let d=false; const fin=()=>{ if(d) return; d=true; v.removeEventListener('seeked',fin); res(); }; v.addEventListener('seeked',fin); v.currentTime=t; setTimeout(fin,2000); }); }
 $('#btnUp').onclick = async () => {
@@ -1200,12 +1208,12 @@ $('#btnUp').onclick = async () => {
 };
 
 /* ================= version check ================= */
-$$('.appVer').forEach(e=>e.textContent='v'+APP_VERSION);
+$$('.appVer').forEach(e=>e.textContent=APP_VERSION);
 const newer=(a,b)=>{ const x=a.split('.').map(Number), y=b.split('.').map(Number); for(let i=0;i<3;i++) if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); return false; };
 async function checkVersion(manual){
   const el=$('#verState'); if(manual) el.textContent='Checking…';
   try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw 0; const v=await r.json();
-    if(newer(v.version,APP_VERSION)){ el.textContent=`Version ${v.version} is available.`; $('#updBar').style.display='flex'; $('#updText').textContent=`Version ${v.version} is ready`; }
+    if(newer(v.version,APP_VERSION)){ el.textContent=`Version ${v.version} is available.`; $('#updBar').style.display='flex'; $('#updText').textContent=`Version ${v.version} is available`; }
     else { el.textContent='You have the latest version.'; $('#updBar').style.display='none'; }
   }catch(e){ el.textContent='Couldn’t check. You may be offline.'; }
 }
@@ -1218,7 +1226,7 @@ $('#btnVer').onclick=()=>checkVersion(true); $('#btnUpd').onclick=updateNow;
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !running) checkVersion(); });
 
 /* ================= boot ================= */
-loadSettings(); refreshReplayIds(); loadPros(); checkVersion();
+loadSettings(); setCam(); refreshReplayIds(); loadPros(); checkVersion();
 try{ navigator.storage?.persist?.(); }catch(e){}
 if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged = () => { voices = speechSynthesis.getVoices(); }; }
 if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}); }
